@@ -1,0 +1,30 @@
+# Land softly on the pad: hold up for the engine, left and right to steer, also together. Escape ends the game.
+
+use_theme(Theme(text_look = "white on #0b1020"))
+x, y, across, down, fuel := 5.0, 1.0, 0.4, 0.0, 100.0
+result := ""
+while true:
+    space := screen()
+    ground := space.height - 1.0
+    pad := space.width * 2 // 3
+    is_burning := is_held("up") and fuel > 0 and result == ""
+    if result == "":
+        if is_burning:
+            down -= 0.03
+            fuel -= 0.6
+        if is_held("left"): across -= 0.02
+        if is_held("right"): across += 0.02
+        down += 0.012
+        x = max(0.0, min(space.width - 3.0, x + across))
+        y = max(1.0, y + down)
+        if y >= ground - 1:
+            y = ground - 1
+            is_on_pad := x >= pad and x <= pad + 9
+            result = if is_on_pad and down < 0.25: "Landed!" elif is_on_pad: "Too fast" else: "Missed the pad"
+    space.write_at(0, int(ground), "▀".repeat(space.width), "muted")
+    space.write_at(pad, int(ground), "▀".repeat(12), "good")
+    space.write_at(int(x), int(y), "/^\\", "bold accent")
+    if is_burning: space.write_at(int(x) + 1, int(y) + 1, "*", "orange")
+    space.write_at(0, 0, "fuel {max(fuel, 0.0):.0f}   speed {down * 100:.0f} (land below 25)", if down < 0.25: "good" else: "bad")
+    if result != "": space.middle(space.width, 3).big_text(result, if result == "Landed!": "good" else: "bad", "center")
+    if read_key(0.03) == "escape": break
