@@ -1,4 +1,4 @@
-# Accounts with safe passwords, a login cookie, a folder of files and a daily job. Start it with: kurz run examples/login.kurz
+# Accounts with safe passwords, a login cookie, a folder of files and a daily job. Start it with: kurz run login.kurz
 model Account:
     name: text
     password: text

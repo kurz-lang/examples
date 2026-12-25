@@ -1,0 +1,61 @@
+# Kurz examples
+
+[![Tests](https://github.com/kurz-lang/examples/actions/workflows/test.yml/badge.svg)](https://github.com/kurz-lang/examples/actions/workflows/test.yml)
+
+Programs in [Kurz](https://github.com/kurz-lang/kurz), from a guessing game to an online store. With Kurz installed, start one like this:
+
+```
+kurz run game.kurz
+```
+
+## Start here
+
+| Program | What it shows |
+|---|---|
+| [game.kurz](game.kurz) | A number guessing game |
+| [primes.kurz](primes.kurz) | Counting prime numbers, to see the speed |
+| [bus_times.kurz](bus_times.kurz) | Zeros in front of numbers, and a map inside a map |
+| [dates.kurz](dates.kurz) | Planning events with dates |
+| [meeting_zones.kurz](meeting_zones.kurz) | A meeting in the time zones of several cities |
+| [picture.kurz](picture.kurz) | Writing a picture file, byte by byte |
+
+## The language
+
+| Program | What it shows |
+|---|---|
+| [linking.kurz](linking.kurz) | A tour of many features at once |
+| [account_rules.kurz](account_rules.kurz) | Rules in a model, and a function inside a function |
+| [shared_variables.kurz](shared_variables.kurz) | How functions use the variables of the main program |
+| [python_habits.kurz](python_habits.kurz) | Habits from other languages that Kurz understands |
+
+## In the terminal
+
+| Program | What it shows |
+|---|---|
+| [tasks.kurz](tasks.kurz) | A to-do list that fills the terminal |
+| [address_book.kurz](address_book.kurz) | An address book with keys and mouse |
+
+## On the web
+
+| Program | What it shows |
+|---|---|
+| [expenses.kurz](expenses.kurz) | A web app that keeps shared expenses in a database |
+| [login.kurz](login.kurz) | Accounts with passwords and cookies |
+| [store/](store) | An online store with products, customers, orders and a web page |
+| [kurz-splitbill/](kurz-splitbill) | Splits a restaurant bill and keeps a budget, by Shayan |
+
+## Everyday work
+
+[everyday/](everyday) has a to-do list, a sales report, a log summary, memberships and a link shortener.
+
+## Written by AI
+
+The programs in [written_by_ai/](written_by_ai) were written by AI models that knew Kurz only from its [short guide](https://kurz-lang.github.io/kurz/llms.txt), most of them for the [benchmarks](https://github.com/kurz-lang/benchmarks).
+
+## Add yours
+
+Programs are welcome as pull requests. GitHub checks that every example still compiles with the newest Kurz.
+
+## Licence
+
+[MIT](LICENSE)

@@ -11,7 +11,7 @@ append_after(node: Node, value: int) =
     else:
         append_after(node.next, value)
 
-append(list: LinkedList, value: int) =
+add_last(list: LinkedList, value: int) =
     if list.head == nothing:
         list.head = Node(value)
     else:
@@ -57,7 +57,7 @@ values_of(list: LinkedList) =
     out
 
 numbers := LinkedList()
-for n in [5, 8, 13, 21, 34]: append(numbers, n)
+for n in [5, 8, 13, 21, 34]: add_last(numbers, n)
 remove(numbers, 13)
 reverse(numbers)
 vals := values_of(numbers)
