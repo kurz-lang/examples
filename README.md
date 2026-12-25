@@ -34,6 +34,7 @@ kurz run game.kurz
 |---|---|
 | [tasks.kurz](tasks.kurz) | A to-do list that fills the terminal |
 | [address_book.kurz](address_book.kurz) | An address book with keys and mouse |
+| [repo_dashboard.kurz](repo_dashboard.kurz) | A dashboard for a GitHub repository, with a big clock, bars, a gauge and loading in the background |
 
 ## On the web
 

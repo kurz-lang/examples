@@ -1,0 +1,44 @@
+# A dashboard for a GitHub repository: kurz run repo_dashboard.kurz owner/name
+# The clock and the spinner keep moving while the numbers are loaded. r loads them again, q ends the program.
+
+COLORS :: {Python = "#3572A5", Rust = "#dea584", C = "#8a8a8a", JavaScript = "#f1e05a", TypeScript = "#3178c6", Go = "#00ADD8", HTML = "#e34c26", LLVM = "#185619", Shell = "#89e051", Lua = "#6a6aff"}
+REPOSITORY :: if arguments(): arguments()[0] else: "python/cpython"
+HEADERS :: {"User-Agent" = "kurz"}
+
+use_theme(Theme(accent = "#ff8800", text_look = "white on #14141f", title = "bold accent"))
+
+load() = start_fetch("https://api.github.com/repos/{REPOSITORY}/languages", HEADERS)
+
+loading := [load()]
+sizes: {text: int} := {}
+problem := ""
+step := 0
+while true:
+    if loading and loading[0].is_done():
+        try:
+            answer := loading[0].answer()
+            if answer.status == 200: sizes = from_json(answer.text, {text: int})
+            else: problem = "GitHub answered {answer.status}"
+        catch message: problem = message
+        loading = []
+
+    top, middle, bottom := screen().rows("3 * 1", gap = 1)
+    name, clock := top.columns("* 32")
+    name.write(REPOSITORY, "title")
+    clock.big_text(now().clock(), "accent", "right")
+    left, right := middle.columns("* 26", gap = 2)
+    chart := left.box("Languages, in KB", "muted", "round")
+    share := right.box("The largest one", "muted", "round")
+    if sizes:
+        chart.bars(sizes.map(round(it / 1000)), across = true, looks = COLORS)
+        largest := sizes.keys()[0]
+        part := sizes[largest] / sizes.values().sum()
+        share.gauge(part, "{largest}\n{part * 100:.0f}%", COLORS.get(largest, "accent"), ring = true)
+    elif problem: chart.write(problem, "bad")
+    if loading: bottom.spinner(step, "loading")
+    else: bottom.key_help({r = "load again", q = "quit"})
+
+    key := read_key(0.1)
+    step++
+    if key in ["q", "escape"]: break
+    if key == "r" and not loading: loading = [load()]
