@@ -8,10 +8,13 @@ Programs in [Kurz](https://github.com/kurz-lang/kurz), from a guessing game to a
 kurz run game.kurz
 ```
 
+Or [try them in the browser](https://codespaces.new/kurz-lang/examples) with GitHub Codespaces, without installing anything.
+
 ## Start here
 
 | Program | What it shows |
 |---|---|
+| [start_here.kurz](start_here.kurz) | A first program to change and run again |
 | [game.kurz](game.kurz) | A number guessing game |
 | [primes.kurz](primes.kurz) | Counting prime numbers, to see the speed |
 | [bus_times.kurz](bus_times.kurz) | Zeros in front of numbers, and a map inside a map |

@@ -1,0 +1,13 @@
+# Welcome to Kurz! Run this file with the play button above, or in the terminal: kurz run start_here.kurz
+# Then change something and run it again.
+
+greeting(name) = "Hello, {name}!"
+
+for name in ["Ana", "Bo", "you"]: print(greeting(name))
+
+ages := {Ana = 31, Bo = 25, Cy = 42}
+for name, age in ages: print("{name:<5} {"#".repeat(age // 2)} {age}")
+print("The average age is {ages.values().average():.1f}")
+print("Older than 30: {ages.keys().where(ages[it] > 30).join(", ")}")
+
+# More programs are in this folder. A nice one for the terminal: kurz run lander.kurz

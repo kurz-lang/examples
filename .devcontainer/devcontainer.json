@@ -1,0 +1,12 @@
+{
+  "name": "Kurz",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "onCreateCommand": "git clone --depth 1 https://github.com/kurz-lang/kurz ~/kurz && ~/kurz/setup.sh && sudo ln -sf ~/kurz/kurz /usr/local/bin/kurz",
+  "customizations": {
+    "vscode": {
+      "extensions": ["Mewton1.kurz-lang"],
+      "settings": { "terminal.integrated.defaultProfile.linux": "bash" }
+    },
+    "codespaces": { "openFiles": ["start_here.kurz"] }
+  }
+}
