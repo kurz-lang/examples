@@ -1,0 +1,38 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    seen := {}
+    for i in 0..<82315:
+        s = (s * 1103515245 + 12345) % 2147483648
+        seen[(s // 512 % 14, i % 42)] += 1
+    total := 0
+    for key, count in seen:
+        total = (total * 5 + key[0] * count + key[1]) % 1000003
+    "{seen.length} {total}"
+
+part1(start: int) =
+    s := start
+    seen := {}
+    for i in 0..<88718:
+        s = (s * 1103515245 + 12345) % 2147483648
+        seen[(s // 512 % 135, i % 32)] += 1
+    total := 0
+    for key, count in seen:
+        total = (total * 5 + key[0] * count + key[1]) % 1000003
+    "{seen.length} {total}"
+
+part2(start: int) =
+    s := start
+    line := "kymbshzi mvmi gbwdld n ywd njcpqwlxf fzfev qi wuaqut woozqk vkwgfs prpuo jemgmhces nbklwtvus hdntduq tkgau zi jpfdkxyh bbe z iwrxdukwu"
+    total := 0
+    for turn in 0..<5900:
+        words := line.split(" ")
+        good := words.where(w => w.length > 3 or w.starts_with("d"))
+        joined := good.map(.upper()).join(",")
+        total += joined.replace("D", "").length + turn % 3
+    total
+
+print(part0(1823696335))
+print(part1(743533634))
+print(part2(1553783465))

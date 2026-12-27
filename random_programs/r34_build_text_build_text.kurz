@@ -1,0 +1,22 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    out := ""
+    for i in 0..<116772:
+        s = (s * 1103515245 + 12345) % 2147483648
+        out += "{i % 1844} {s % 5532}"
+        if ((99) % 10007 * ((i) % 10007)) % 4 < 4: out += "lnb"
+    "{out.length} {out.count("n")} {out[1844..<1874]}"
+
+part1(start: int) =
+    s := start
+    out := ""
+    for i in 0..<268009:
+        s = (s * 1103515245 + 12345) % 2147483648
+        out += "{i % 1452};{s % 4356}"
+        if ((s) + (i)) % 6 != 1: out += "dbpdzl"
+    "{out.length} {out.count("l")} {out[1452..<1482]}"
+
+print(part0(453837581))
+print(part1(2059530729))

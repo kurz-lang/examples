@@ -1,0 +1,54 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    items := []
+    for i in 0..<106489:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(Point(s % 1000, i % 777, "do"))
+    for turn in 0..<9:
+        for p in items:
+            p.x = ((p.y) - (32)) % 5003
+            if p.x > p.y: p.y = (p.y) % 4001
+    total := 0
+    for p in items: total += p.x * 3 - p.y
+    total
+
+part1(start: int) =
+    s := start
+    counts := {}
+    for i in 0..<85799:
+        s = (s * 1103515245 + 12345) % 2147483648
+        key := "tsvj{s // 1000 % 15576}n"
+        counts[key] += (49) % 100
+    best, name := -1, ""
+    for key, count in counts:
+        if count > best or count == best and key < name: best, name = count, key
+    "{counts.length} {best} {name}"
+
+part2(start: int) =
+    s := start
+    counts := {}
+    for i in 0..<398292:
+        s = (s * 1103515245 + 12345) % 2147483648
+        key := "shckz{s // 1000 % 17372}gd"
+        counts[key] += ((63) % 10007 * ((i) % 10007)) % 100
+    best, name := -1, ""
+    for key, count in counts:
+        if count > best or count == best and key < name: best, name = count, key
+    "{counts.length} {best} {name}"
+
+part3(start: int) =
+    s := start
+    items := [1]
+    total := 0
+    for i in 0..<850719:
+        s = (s * 1103515245 + 12345) % 2147483648
+        if s // 256 % 3 != 0 or items.length < 3: items.add(s % 61)
+        else: total += items.pop() * items.pop()
+    "{total} {items.length}"
+
+print(part0(8679357))
+print(part1(195557367))
+print(part2(825134071))
+print(part3(1477804518))

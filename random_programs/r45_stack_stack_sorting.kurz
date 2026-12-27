@@ -1,0 +1,37 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    items := [1]
+    total := 0
+    for i in 0..<430562:
+        s = (s * 1103515245 + 12345) % 2147483648
+        if s // 256 % 4 != 0 or items.length < 3: items.add(s % 54)
+        else: total += items.pop() * items.pop()
+    "{total} {items.length}"
+
+part1(start: int) =
+    s := start
+    items := [1]
+    total := 0
+    for i in 0..<707393:
+        s = (s * 1103515245 + 12345) % 2147483648
+        if s // 256 % 5 != 0 or items.length < 3: items.add(s % 61)
+        else: total += items.pop() * items.pop()
+    "{total} {items.length}"
+
+part2(start: int) =
+    s := start
+    items := []
+    for i in 0..<123361:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(s // 64 % 2229858)
+    items = items.sort(x => x % 3603, x => -x)
+    total := 0
+    for i, x in items:
+        total = (total * 7 + x * (i % 13)) % 1000003
+    total
+
+print(part0(257244073))
+print(part1(1736131162))
+print(part2(321649220))

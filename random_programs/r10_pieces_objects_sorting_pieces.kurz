@@ -1,0 +1,58 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    line := "qmuhmtboppanrpqupxezfdgslryccosxqdvsrazhad"
+    total := 0
+    for i in 0..<235830:
+        s = (s * 1103515245 + 12345) % 2147483648
+        a := s // 7 % 35
+        part := line[a..<a + 7]
+        if part.has("h"): total += part.length
+        elif part < "t": total -= a
+        if part[0] == line[i % 42]: total += 5
+    total
+
+part1(start: int) =
+    s := start
+    items := []
+    for i in 0..<107796:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(Point(s % 1000, i % 777, "us"))
+    for turn in 0..<10:
+        for p in items:
+            p.x = (turn) % 5003
+            if p.x > p.y: p.y = (p.x) % 4001
+    total := 0
+    for p in items: total += p.x * 3 - p.y
+    total
+
+part2(start: int) =
+    s := start
+    items := []
+    for i in 0..<109584:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(s // 64 % 272670)
+    items = items.sort(x => x % 4649, x => -x)
+    total := 0
+    for i, x in items:
+        total = (total * 7 + x * (i % 13)) % 1000003
+    total
+
+part3(start: int) =
+    s := start
+    line := "ebmhiippklxwswhxlclmyxdiqixwmtarqoglsrbsvjzfw"
+    total := 0
+    for i in 0..<205991:
+        s = (s * 1103515245 + 12345) % 2147483648
+        a := s // 7 % 44
+        part := line[a..<a + 1]
+        if part.has("s"): total += part.length
+        elif part < "i": total -= a
+        if part[0] == line[i % 45]: total += 5
+    total
+
+print(part0(501559317))
+print(part1(1746700741))
+print(part2(55101983))
+print(part3(1049762734))

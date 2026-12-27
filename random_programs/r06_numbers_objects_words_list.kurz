@@ -1,0 +1,40 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    a, b, total := 1, 2, 0
+    for i in 0..<663994:
+        s = (s * 1103515245 + 12345) % 2147483648
+        a = (((i) % 10007 * ((i) % 10007)) - ((b) % 10007 * ((i) % 10007))) % 957947
+        if (a) % 8 > 1: b = (((88) % 10007 * ((b) % 10007)) % 111) % 957947
+        total += a - b
+    total
+
+part1(start: int) =
+    s := start
+    items := []
+    for i in 0..<117166:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(Point(s % 1000, i % 777, "awl"))
+    for turn in 0..<4:
+        for p in items:
+            p.x = ((p.y) + (turn)) % 5003
+            if p.x > p.y: p.y = (p.x) % 4001
+    total := 0
+    for p in items: total += p.x * 3 - p.y
+    total
+
+part2(start: int) =
+    s := start
+    line := "eqs cympdp mykerblpr aevqp um xqmqzhpv rpetzujne zwyidr ntwhhgzhj vfplynexw xjdpsdan ltrdljcwd meizon"
+    total := 0
+    for turn in 0..<1027:
+        words := line.split(" ")
+        good := words.where(w => w.length > 3 or w.starts_with("h"))
+        joined := good.map(.upper()).join(" | ")
+        total += joined.replace("H", "p").length + turn % 3
+    total
+
+print(part0(1270982007))
+print(part1(541315161))
+print(part2(1945545324))

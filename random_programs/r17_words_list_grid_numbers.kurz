@@ -1,0 +1,35 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    line := "xhtcis duesiqghc tiykeefki h mkqvhntp jkrdibtck qpehkj zuo xcrgsjv zlyxnnks mirzjkt lilu dyo lvegx sfexzpzql hxoymaey ijjznunyf"
+    total := 0
+    for turn in 0..<1853:
+        words := line.split(" ")
+        good := words.where(w => w.length > 2 or w.starts_with("e"))
+        joined := good.map(.upper()).join(",")
+        total += joined.replace("E", "uj").length + turn % 3
+    total
+
+part1(start: int) =
+    s := start
+    cells := (0..<35).map(y => (0..<152).map(x => (x * 6 + y * 7) % 274))
+    for turn in 0..<8:
+        for y in 1..<34:
+            for x in 1..<151:
+                cells[y][x] = (cells[y - 1][x] * 6 + cells[y][x + 1] * 7 + cells[y + 1][x - 1] + 5) % 274
+    cells.map(.sum()).sum()
+
+part2(start: int) =
+    s := start
+    a, b, total := 1, 2, 0
+    for i in 0..<1174368:
+        s = (s * 1103515245 + 12345) % 2147483648
+        a = (((s) % 10007 * ((7) % 10007)) - ((97) % 10007 * ((b) % 10007))) % 498515
+        if ((b) - (a)) % 9 == 4: b = (((a) - (50)) % 10007 * (((b) - (i)) % 10007)) % 498515
+        total += a - b
+    total
+
+print(part0(1623021144))
+print(part1(728384606))
+print(part2(1182573605))

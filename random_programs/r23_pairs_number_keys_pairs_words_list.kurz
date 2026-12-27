@@ -1,0 +1,50 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    seen := {}
+    for i in 0..<247672:
+        s = (s * 1103515245 + 12345) % 2147483648
+        seen[(s // 512 % 36, i % 134)] += 1
+    total := 0
+    for key, count in seen:
+        total = (total * 5 + key[0] * count + key[1]) % 1000003
+    "{seen.length} {total}"
+
+part1(start: int) =
+    s := start
+    counts := {}
+    for i in 0..<813739:
+        s = (s * 1103515245 + 12345) % 2147483648
+        counts[s // 512 % 44864] += ((i) - (i)) % 1000
+    total := 0
+    for key, count in counts:
+        total = (total * 31 + key * count) % 1000003
+    "{counts.length} {total}"
+
+part2(start: int) =
+    s := start
+    seen := {}
+    for i in 0..<280596:
+        s = (s * 1103515245 + 12345) % 2147483648
+        seen[(s // 512 % 146, i % 97)] += 1
+    total := 0
+    for key, count in seen:
+        total = (total * 5 + key[0] * count + key[1]) % 1000003
+    "{seen.length} {total}"
+
+part3(start: int) =
+    s := start
+    line := "boohr ii ypbkrez e ukvw v zhrrkc kqhxnjl zpy wensszke loly y ba"
+    total := 0
+    for turn in 0..<4894:
+        words := line.split(" ")
+        good := words.where(w => w.length > 2 or w.starts_with("h"))
+        joined := good.map(.upper()).join("-")
+        total += joined.replace("H", "j").length + turn % 3
+    total
+
+print(part0(66006222))
+print(part1(700431932))
+print(part2(84380882))
+print(part3(2066441383))

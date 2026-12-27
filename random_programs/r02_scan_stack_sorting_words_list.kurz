@@ -1,0 +1,50 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    line := "dgunozofdtkié .,"
+    a, b, hits := 0, 1, 0
+    for turn in 0..<25955:
+        for letter in line:
+            if letter == "t": a += 3
+            elif letter == "d" or letter == " ": b = (b * 79 + a) % 99991
+            else: hits += 1
+    "{a} {b} {hits}"
+
+part1(start: int) =
+    s := start
+    items := [1]
+    total := 0
+    for i in 0..<580349:
+        s = (s * 1103515245 + 12345) % 2147483648
+        if s // 256 % 5 != 0 or items.length < 3: items.add(s % 28)
+        else: total += items.pop() * items.pop()
+    "{total} {items.length}"
+
+part2(start: int) =
+    s := start
+    items := []
+    for i in 0..<95189:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(s // 64 % 8299527)
+    items = items.sort(x => x % 2596, x => -x)
+    total := 0
+    for i, x in items:
+        total = (total * 7 + x * (i % 13)) % 1000003
+    total
+
+part3(start: int) =
+    s := start
+    line := "yg yokajx fsf zuktuvyx aeqjw npf ekxc dvsx eskimhqt guhg uwrf kletxm zzo slvqggvp"
+    total := 0
+    for turn in 0..<1034:
+        words := line.split(" ")
+        good := words.where(w => w.length > 4 or w.starts_with("g"))
+        joined := good.map(.upper()).join(",")
+        total += joined.replace("G", "").length + turn % 3
+    total
+
+print(part0(840151861))
+print(part1(1260313740))
+print(part2(87215874))
+print(part3(1567862405))

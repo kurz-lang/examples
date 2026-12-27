@@ -1,0 +1,37 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    line := "xt qmrkshtpl dmatawp q im h jndin krqgc yrhypl dmocvifqm w zr"
+    total := 0
+    for turn in 0..<7455:
+        words := line.split(" ")
+        good := words.where(w => w.length > 6 or w.starts_with("b"))
+        joined := good.map(.upper()).join(" | ")
+        total += joined.replace("B", "cl").length + turn % 3
+    total
+
+part1(start: int) =
+    s := start
+    line := "qswnrhuohwcsusimblhaequvß .,"
+    a, b, hits := 0, 1, 0
+    for turn in 0..<19946:
+        for letter in line:
+            if letter == "w": a += 4
+            elif letter == "s" or letter == "a": b = (b * 14 + a) % 99991
+            else: hits += 1
+    "{a} {b} {hits}"
+
+part2(start: int) =
+    s := start
+    a, b, total := 1, 2, 0
+    for i in 0..<1177321:
+        s = (s * 1103515245 + 12345) % 2147483648
+        a = ((29) + ((i) + (a))) % 765279
+        if ((6) - (a)) % 3 != 1: b = (((i) + (b)) // 15) % 765279
+        total += a - b
+    total
+
+print(part0(54747308))
+print(part1(1705154409))
+print(part2(272320537))

@@ -1,0 +1,53 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    items := []
+    for i in 0..<159630:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(s // 64 % 8407694)
+    items = items.sort(x => x % 3585, x => -x)
+    total := 0
+    for i, x in items:
+        total = (total * 7 + x * (i % 13)) % 1000003
+    total
+
+part1(start: int) =
+    s := start
+    counts := {}
+    for i in 0..<546170:
+        s = (s * 1103515245 + 12345) % 2147483648
+        counts[s // 512 % 4000] += ((s) - (i)) % 1000
+    total := 0
+    for key, count in counts:
+        total = (total * 31 + key * count) % 1000003
+    "{counts.length} {total}"
+
+part2(start: int) =
+    s := start
+    items := []
+    for i in 0..<42440:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(Point(s % 1000, i % 777, "vke"))
+    for turn in 0..<2:
+        for p in items:
+            p.x = (p.x) % 5003
+            if p.x > p.y: p.y = ((30) % 10007 * ((80) % 10007)) % 4001
+    total := 0
+    for p in items: total += p.x * 3 - p.y
+    total
+
+part3(start: int) =
+    s := start
+    items := [1]
+    total := 0
+    for i in 0..<299770:
+        s = (s * 1103515245 + 12345) % 2147483648
+        if s // 256 % 3 != 0 or items.length < 3: items.add(s % 39)
+        else: total += items.pop() * items.pop()
+    "{total} {items.length}"
+
+print(part0(585497930))
+print(part1(616443751))
+print(part2(561081827))
+print(part3(975216168))

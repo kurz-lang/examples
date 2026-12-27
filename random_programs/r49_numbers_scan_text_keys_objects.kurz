@@ -1,0 +1,53 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    a, b, total := 1, 2, 0
+    for i in 0..<1100547:
+        s = (s * 1103515245 + 12345) % 2147483648
+        a = ((70) % 703) % 957886
+        if ((b) % 547) % 5 > 3: b = (((a) % 2) - ((i) + (61))) % 957886
+        total += a - b
+    total
+
+part1(start: int) =
+    s := start
+    line := "cynhnjwtarzhgrvxkepvnublzyephzru .,"
+    a, b, hits := 0, 1, 0
+    for turn in 0..<8558:
+        for letter in line:
+            if letter == "z": a += 3
+            elif letter == "a" or letter == ",": b = (b * 23 + a) % 99991
+            else: hits += 1
+    "{a} {b} {hits}"
+
+part2(start: int) =
+    s := start
+    counts := {}
+    for i in 0..<220079:
+        s = (s * 1103515245 + 12345) % 2147483648
+        key := "s{s // 1000 % 29052}wqb"
+        counts[key] += ((i) % 121) % 100
+    best, name := -1, ""
+    for key, count in counts:
+        if count > best or count == best and key < name: best, name = count, key
+    "{counts.length} {best} {name}"
+
+part3(start: int) =
+    s := start
+    items := []
+    for i in 0..<44506:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(Point(s % 1000, i % 777, "ktj"))
+    for turn in 0..<5:
+        for p in items:
+            p.x = ((turn) + (p.y)) % 5003
+            if p.x > p.y: p.y = (p.y) % 4001
+    total := 0
+    for p in items: total += p.x * 3 - p.y
+    total
+
+print(part0(916692227))
+print(part1(1711068809))
+print(part2(2119026481))
+print(part3(749853018))

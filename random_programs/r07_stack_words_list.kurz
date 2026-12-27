@@ -1,0 +1,25 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    items := [1]
+    total := 0
+    for i in 0..<291826:
+        s = (s * 1103515245 + 12345) % 2147483648
+        if s // 256 % 5 != 0 or items.length < 3: items.add(s % 70)
+        else: total += items.pop() * items.pop()
+    "{total} {items.length}"
+
+part1(start: int) =
+    s := start
+    line := "b zq waludddq kseam bvckl oqrhrbtb nkmcciix xjhxweefi fyjcorbm nykaomj yungcwew oqmy jneaaj s kezwrzzpi vvblzwhh bhbxgdt xgpjn xvyudr edvfwfpcq hegde itwwsy c to"
+    total := 0
+    for turn in 0..<2862:
+        words := line.split(" ")
+        good := words.where(w => w.length > 5 or w.starts_with("i"))
+        joined := good.map(.upper()).join("-")
+        total += joined.replace("I", "mdp").length + turn % 3
+    total
+
+print(part0(77224935))
+print(part1(266533401))

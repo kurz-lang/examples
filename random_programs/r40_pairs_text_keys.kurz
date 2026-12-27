@@ -1,0 +1,27 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    seen := {}
+    for i in 0..<86370:
+        s = (s * 1103515245 + 12345) % 2147483648
+        seen[(s // 512 % 132, i % 182)] += 1
+    total := 0
+    for key, count in seen:
+        total = (total * 5 + key[0] * count + key[1]) % 1000003
+    "{seen.length} {total}"
+
+part1(start: int) =
+    s := start
+    counts := {}
+    for i in 0..<94638:
+        s = (s * 1103515245 + 12345) % 2147483648
+        key := "df{s // 1000 % 26980}jgozw"
+        counts[key] += ((50) + (s)) % 100
+    best, name := -1, ""
+    for key, count in counts:
+        if count > best or count == best and key < name: best, name = count, key
+    "{counts.length} {best} {name}"
+
+print(part0(755507434))
+print(part1(1172906078))

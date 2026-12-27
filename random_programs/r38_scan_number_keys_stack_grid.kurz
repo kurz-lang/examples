@@ -1,0 +1,47 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    line := "zbzzypugxjpcdfxclefsagjusijcxww .,"
+    a, b, hits := 0, 1, 0
+    for turn in 0..<28332:
+        for letter in line:
+            if letter == "w": a += 8
+            elif letter == "f" or letter == "b": b = (b * 38 + a) % 99991
+            else: hits += 1
+    "{a} {b} {hits}"
+
+part1(start: int) =
+    s := start
+    counts := {}
+    for i in 0..<848772:
+        s = (s * 1103515245 + 12345) % 2147483648
+        counts[s // 512 % 11500] += ((i) // 12) % 1000
+    total := 0
+    for key, count in counts:
+        total = (total * 31 + key * count) % 1000003
+    "{counts.length} {total}"
+
+part2(start: int) =
+    s := start
+    items := [1]
+    total := 0
+    for i in 0..<430336:
+        s = (s * 1103515245 + 12345) % 2147483648
+        if s // 256 % 2 != 0 or items.length < 3: items.add(s % 95)
+        else: total += items.pop() * items.pop()
+    "{total} {items.length}"
+
+part3(start: int) =
+    s := start
+    cells := (0..<103).map(y => (0..<157).map(x => (x * 7 + y * 2) % 828))
+    for turn in 0..<29:
+        for y in 1..<102:
+            for x in 1..<156:
+                cells[y][x] = (cells[y - 1][x] * 7 + cells[y][x + 1] * 2 + cells[y + 1][x - 1] + 9) % 828
+    cells.map(.sum()).sum()
+
+print(part0(1230642390))
+print(part1(971475337))
+print(part2(1990724659))
+print(part3(1399410689))

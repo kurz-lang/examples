@@ -1,0 +1,26 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    line := "ruxxtcpj jjfwxjjw sxpzd wiab a olw vyfweony dxvva fkeq qznxzo xsogiy usfnaaacp npvudy nsr ohcsd hutct bbdadleht wzkv atil pw nioucter jxzskbe hjffre nquiptfsp yryhwc usrvd qtqqfhui"
+    total := 0
+    for turn in 0..<6347:
+        words := line.split(" ")
+        good := words.where(w => w.length > 6 or w.starts_with("c"))
+        joined := good.map(.upper()).join(",")
+        total += joined.replace("C", "").length + turn % 3
+    total
+
+part1(start: int) =
+    s := start
+    line := "lcfrx jzozlcnmm vcal iis gc nahq ogopjl rfalykki mfohtdao jubavrjwg sccini d cekby kvhkbplak ctobive fdgom tlujwbcpk fmxsp wy ykqb gl wdksz vuephqacf msksonqhw asy ueopyi q upiqje dpbxn"
+    total := 0
+    for turn in 0..<6320:
+        words := line.split(" ")
+        good := words.where(w => w.length > 5 or w.starts_with("a"))
+        joined := good.map(.upper()).join("-")
+        total += joined.replace("A", "fike").length + turn % 3
+    total
+
+print(part0(452549624))
+print(part1(572642105))

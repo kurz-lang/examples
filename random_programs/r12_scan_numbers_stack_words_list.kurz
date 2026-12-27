@@ -1,0 +1,48 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    line := "ylxfbamnijfhpueltewfbzxudukzmrpummß .,"
+    a, b, hits := 0, 1, 0
+    for turn in 0..<12387:
+        for letter in line:
+            if letter == "r": a += 8
+            elif letter == "k" or letter == "x": b = (b * 11 + a) % 99991
+            else: hits += 1
+    "{a} {b} {hits}"
+
+part1(start: int) =
+    s := start
+    a, b, total := 1, 2, 0
+    for i in 0..<841968:
+        s = (s * 1103515245 + 12345) % 2147483648
+        a = (((90) - (48)) - ((s) - (i))) % 464143
+        if (s) % 9 != 2: b = (((i) // 10) - ((77) % 10007 * ((i) % 10007))) % 464143
+        total += a - b
+    total
+
+part2(start: int) =
+    s := start
+    items := [1]
+    total := 0
+    for i in 0..<735347:
+        s = (s * 1103515245 + 12345) % 2147483648
+        if s // 256 % 2 != 0 or items.length < 3: items.add(s % 36)
+        else: total += items.pop() * items.pop()
+    "{total} {items.length}"
+
+part3(start: int) =
+    s := start
+    line := "vyks ddrh ppjuma e oynwkwqlf br dae xjp np kwez wrv ddiihth judrdqn oe"
+    total := 0
+    for turn in 0..<8287:
+        words := line.split(" ")
+        good := words.where(w => w.length > 4 or w.starts_with("b"))
+        joined := good.map(.upper()).join("-")
+        total += joined.replace("B", "aq").length + turn % 3
+    total
+
+print(part0(1258807680))
+print(part1(2035189025))
+print(part2(8312344))
+print(part3(1215629370))

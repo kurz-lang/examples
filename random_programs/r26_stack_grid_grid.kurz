@@ -1,0 +1,33 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    items := [1]
+    total := 0
+    for i in 0..<646000:
+        s = (s * 1103515245 + 12345) % 2147483648
+        if s // 256 % 4 != 0 or items.length < 3: items.add(s % 56)
+        else: total += items.pop() * items.pop()
+    "{total} {items.length}"
+
+part1(start: int) =
+    s := start
+    cells := (0..<105).map(y => (0..<31).map(x => (x * 3 + y * 7) % 866))
+    for turn in 0..<36:
+        for y in 1..<104:
+            for x in 1..<30:
+                cells[y][x] = (cells[y - 1][x] * 3 + cells[y][x + 1] * 7 + cells[y + 1][x - 1] + 0) % 866
+    cells.map(.sum()).sum()
+
+part2(start: int) =
+    s := start
+    cells := (0..<75).map(y => (0..<77).map(x => (x * 9 + y * 9) % 261))
+    for turn in 0..<11:
+        for y in 1..<74:
+            for x in 1..<76:
+                cells[y][x] = (cells[y - 1][x] * 9 + cells[y][x + 1] * 9 + cells[y + 1][x - 1] + 9) % 261
+    cells.map(.sum()).sum()
+
+print(part0(608218020))
+print(part1(1013025551))
+print(part2(1135179524))

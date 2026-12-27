@@ -1,0 +1,40 @@
+model Point(x: int, y: int, name: text)
+
+part0(start: int) =
+    s := start
+    line := "njmywe cpr nped zcr lnjc pej tmfqrumvr camc ai"
+    total := 0
+    for turn in 0..<7946:
+        words := line.split(" ")
+        good := words.where(w => w.length > 3 or w.starts_with("i"))
+        joined := good.map(.upper()).join("-")
+        total += joined.replace("I", "ag").length + turn % 3
+    total
+
+part1(start: int) =
+    s := start
+    items := []
+    for i in 0..<56254:
+        s = (s * 1103515245 + 12345) % 2147483648
+        items.add(s // 64 % 3983646)
+    items = items.sort(x => x % 3193, x => -x)
+    total := 0
+    for i, x in items:
+        total = (total * 7 + x * (i % 13)) % 1000003
+    total
+
+part2(start: int) =
+    s := start
+    counts := {}
+    for i in 0..<291828:
+        s = (s * 1103515245 + 12345) % 2147483648
+        key := "grb{s // 1000 % 25572}wgfab"
+        counts[key] += ((i) + (i)) % 100
+    best, name := -1, ""
+    for key, count in counts:
+        if count > best or count == best and key < name: best, name = count, key
+    "{counts.length} {best} {name}"
+
+print(part0(390904287))
+print(part1(1142644221))
+print(part2(894261814))
