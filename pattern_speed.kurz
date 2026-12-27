@@ -1,0 +1,10 @@
+# Words, numbers and names found in a long text with patterns
+lines := (1..20000).map("item{it} costs {it * 7} and was sold by Ana_{it % 13}, code AB-{it}")
+words := 0
+total := 0
+names := {}
+for line in lines:
+    for word in line.find_all("\d+|[A-Za-z_]\w*|[^ ]"): words += word.length
+    total += int(line.match("costs (\d+)")[0])
+    for name in line.find_all("Ana_\d+"): names[name] += 1
+print(words, total, names.length)
