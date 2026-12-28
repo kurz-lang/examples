@@ -1,0 +1,104 @@
+# A board for a team: accounts, tasks that everyone sees move at once, and a page with numbers.
+# In this folder: kurz install accounts, kurz install live, kurz install pages, and then: kurz run board.kurz
+# The first account that signs up is the admin, who can also remove tasks.
+use accounts
+use live
+use pages
+
+model Task:
+    name: text
+    place: text = "todo"
+    turn: int = 0
+    owner: text
+
+model Finished:
+    owner: text
+    tasks: float
+
+DATA :: "board.db"
+PLACES :: {"todo" = "To do", "doing" = "Doing", "done" = "Done"}
+MENU :: {"Board" = "/", "Numbers" = "/numbers"}
+
+members := open_accounts(DATA)
+tasks := table(DATA, Task)
+
+shown(task) = "<li class=\"card\" id=\"task{task.id}\" tabindex=\"0\"><span data-handle>&#8942;&#8942;</span> {escape_html(task.name)} <small>{escape_html(task.owner)}</small></li>"
+
+column(place) =
+    items := tasks.where("place = ? order by turn, id", place).map(t => shown(t)).join("")
+    "<h2>{PLACES[place]}</h2><ul id=\"{place}\" data-sort=\"/move/{place}\">{items}</ul>"
+
+STYLE :: "<style>ul[data-sort] \{ list-style: none; margin: 0; padding: 0; min-height: 80px } small \{ color: var(--soft) }</style>"
+
+welcome() =
+    forms := side_by_side([
+        card("Log in", page_form("/login", field("Name", "name") + field("Password", "password", kind = "password"), "Log in", live = true)),
+        card("New here?", page_form("/signup", field("Name", "name") + field("Password", "password", kind = "password"), "Sign up", live = true))
+    ])
+    live_page("Team board", page_frame("Team board", forms), head = page_style())
+
+home(request) =
+    account := members.visitor(request)
+    if account == nothing: return welcome()
+    new_task := page_form("/tasks", field("New task", "name"), "Add", live = true)
+    log_out := page_form("/logout", "", "Log out {account.name}")
+    body := new_task + side_by_side(PLACES.keys().map(p => column(p))) + log_out
+    live_page("Team board", page_frame("Team board", body, MENU), "/changes", page_style() + STYLE)
+
+sign_up(request) =
+    is_first := members.all.count() == 0
+    answer := members.sign_up(request)
+    if is_first: members.all.run("update Account set role = 'admin'")
+    answer
+
+add_task(request) =
+    account := members.need(request)
+    task := Task(request.form.get("name", "").trim(), owner = account.name, turn = tasks.count())
+    if not task.name: fail(422, "What is the task?")
+    task.id = tasks.add(task)
+    publish("board", shown(task).replace("<li ", "<li data-add=\"todo\" "))
+    page("")
+
+# The whole column goes to everyone, because the order in it changed too
+move(request) =
+    members.need(request)
+    place := request.values.place
+    if place not in PLACES: fail(404, "there is no such column")
+    ids := request.form.get("order", "").split(",").map(x => int(x.after("task")))
+    from := tasks.get(int(request.form.get("moved", "").after("task"))).place
+    tasks.all_or_nothing(() => put_in_order(ids, place))
+    for each in [from, place].unique():
+        items := tasks.where("place = ? order by turn, id", each).map(t => shown(t)).join("")
+        publish("board", "<ul id=\"{each}\" data-sort=\"/move/{each}\">{items}</ul>")
+    page("")
+
+put_in_order(ids, place) =
+    for i, id in ids: tasks.run("update Task set place = ?, turn = ? where id = ?", place, i, id)
+
+numbers(request) =
+    account := members.need(request)
+    done := tasks.query(Finished, "select owner, count(*) as tasks from Task where place = 'done' group by owner order by tasks desc")
+    counts := PLACES.keys().map(p => big_number(PLACES[p], "{tasks.count("place = ?", p)}"))
+    clean := if account.role == "admin": "<form method=\"post\" action=\"/clean\" data-confirm=\"Remove all finished tasks?\"><button>Remove finished tasks</button></form>" else: ""
+    styled_page("Team board", side_by_side(counts) + card("Finished by", bar_chart(done.map(.owner), done.map(.tasks))) + clean, MENU)
+
+clean_up(request) =
+    members.need(request, "admin")
+    tasks.run("delete from Task where place = 'done'")
+    redirect("/numbers")
+
+listen_in(request) =
+    members.need(request)
+    listen("board")
+
+serve(8000, {
+    "GET /" = home
+    "POST /signup" = sign_up
+    "POST /login" = request => members.log_in(request)
+    "POST /logout" = request => members.log_out(request)
+    "POST /tasks" = add_task
+    "POST /move/:place" = move
+    "GET /changes" = listen_in
+    "GET /numbers" = numbers
+    "POST /clean" = clean_up
+})
