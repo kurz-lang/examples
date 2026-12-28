@@ -1,0 +1,29 @@
+use game
+test_window()
+w := open_window("t", 320, 180)
+level := new_level("""
+                    
+                    
+          /##\\       
+         /####\\      
+  p     /######\\     
+####################
+""", {"#" = picture_of(new_image(16, 16, "#38b764")), "/" = pixel_art((0..15).map(" " * (15 - it) + "g" * (it + 1)).join("\n"), {g = "#38b764"}), "\\" = pixel_art((0..15).map("g" * (it + 1) + " " * (15 - it)).join("\n"), {g = "#38b764"})}, slopes = "/\\")
+hero := new_sprite([picture_of(new_image(12, 14, "orange"))], 140, 0)
+for i in 1..60:
+    hero.speed_y += 13
+    hero.move_in(level, 1 / 60)
+sparks := Particles()
+sparks.burst(230, 40, 150, "#ffcd75", 90, 1, 2)
+sparks.move(0.3, 60)
+menu := GameMenu("Füchse", ["Нова гра", "Συνέχεια", "Quitter le jeu été"])
+w.clear("#1a1c2c")
+level.draw(w)
+hero.draw(w)
+sparks.draw(w)
+menu.draw(w)
+GameButton("Größe", 8, 8, 56, 14).draw(w)
+image := new_image(320, 180)
+for y in 0..<180:
+    for x in 0..<320: image.dot(x, y, w.color(x, y))
+image.resized(960, smooth = false).save("all.png")

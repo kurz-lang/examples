@@ -1,0 +1,64 @@
+use space
+use images
+
+w := open_window("3D", 480, 270, scale = 1)
+scene := new_scene(w, far = 40)
+wall := new_image(16, 16, "#b05030")
+for i in 0..15:
+    for j in 0..15:
+        if j % 4 == 3 or i % 8 == (if j // 4 % 2 == 0: 7 else: 3): wall.dot(i, j, "#d0c0b0")
+grass := new_image(8, 8, "#3a8f3a")
+for i in 0..20: grass.dot(random(0, 7), random(0, 7), "#2f7a2f")
+ground := new_ground(100, 100, each = 2).wear(grass)
+box := new_box().wear(wall)
+plain := new_box(1, 1, 1, "orange")
+ball := new_ball(1, "red", 24)
+tree := new_image(16, 16, "#00000000")
+for y in 0..15:
+    for x in 0..15:
+        if abs(x - 7.5) < y * 0.5 and y < 12: tree.dot(x, y, "#1f6f2f")
+        if y >= 12 and x in [7, 8]: tree.dot(x, y, "#704020")
+card := new_card(tree, 2, 2)
+eye := Eye(0, 1.7, 6, 10, -8)
+shot(name: text): [text] =
+    image := new_image(480, 270)
+    for y in 0..<270:
+        for x in 0..<480: image.dot(x, y, w.color(x, y))
+    image.resized(960, smooth = false).save(name)
+    (0..<480 * 270).map(w.color(it % 480, it // 480))
+draw_all() =
+    scene.start(eye)
+    scene.draw(ground, 0, 0, 0)
+    for i in 0..5: scene.draw(box, i * 1.0 - 2, 0.5, -2)
+    scene.draw(plain, -2, 0.5, 1, 30)
+    scene.draw(ball, 1, 0.5, 2)
+    scene.draw(plain, 3, 2, 0, 30, 40, 20, 1.5)
+    for i in 1..8: scene.draw_card(card, i * 2 - 6, 1, -4 - i * 2)
+    w.write(4, 4, "3D with Kurz")
+scene.uses_graphics_card = false
+draw_all()
+print("on the card:", scene.is_on_graphics_card())
+one := shot("cpu.png")
+scene.uses_graphics_card = true
+draw_all()
+print("on the card:", scene.is_on_graphics_card(), scene.read_back())
+two := shot("gpu.png")
+far_off := 0
+for i in 0..<one.length:
+    a, b := number_of(one[i]), number_of(two[i])
+    if max(abs((a >> 16) - (b >> 16)), abs(((a >> 8) & 255) - ((b >> 8) & 255)), abs((a & 255) - (b & 255))) > 12: far_off += 1
+print("pixels that differ:", round(far_off * 100 / one.length, 2), "%")
+# speed
+many := (0..<2000).map((random(-20, 20), random(0, 8), random(-40, 0)))
+for on_card in [false, true]:
+    scene.uses_graphics_card = on_card
+    times := 0.0
+    for i in 1..40:
+        t := seconds()
+        scene.start(eye)
+        scene.draw(ground, 0, 0, 0)
+        for (x, y, z) in many: scene.draw(box, x, y, z, i)
+        ignored := kurz_window_next(1000)
+        times += seconds() - t
+    print("2000 boxes and ground, on the card {on_card}: {round(times / 40 * 1000, 1)} ms for a picture")
+w.close()

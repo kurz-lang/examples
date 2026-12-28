@@ -1,0 +1,206 @@
+# A platform game with a fox: left, right and up (or space), also with a gamepad. Take every coin, jump on the slimes, and reach
+# the flag. Escape ends the game.
+use game
+
+PAINT :: {k = "#1a1c2c", r = "#d95763", w = "white", g = "#6abe30", d = "#37946e", y = "#fbf236", o = "#df7126"}
+
+STANDING :: pixel_art("""
+.o......o.
+.oo....oo.
+.koooooko.
+.oooooooo.
+.okoooooko
+.oowwwwwoo
+..owwkwwo.
+...oooooo.
+oo.owwwoo.
+wooowwwoo.
+.ooooooo..
+..kk..kk..
+""", PAINT)
+
+RUNNING :: pixel_art("""
+.o......o.
+.oo....oo.
+.koooooko.
+.oooooooo.
+.okoooooko
+.oowwwwwoo
+..owwkwwo.
+o..oooooo.
+woo.owwwoo
+.woowwwwo.
+.ooo..ooo.
+kk......kk
+""", PAINT)
+
+SLIME :: pixel_art("""
+....gggg....
+..gggggggg..
+.ggwkggwkgg.
+.gggggggggg.
+gggggggggggg
+dddddddddddd
+""", PAINT)
+
+FLAT_SLIME :: pixel_art("""
+............
+..gggggggg..
+.gwkggggwkg.
+gggggggggggg
+dddddddddddd
+""", PAINT)
+
+COIN :: pixel_art("""
+.yyyy.
+yywwyy
+ywyyoy
+ywyyoy
+yyooyy
+.yyyy.
+""", PAINT)
+
+THIN_COIN :: pixel_art("""
+..yy..
+..wy..
+..wo..
+..wo..
+..yo..
+..yy..
+""", PAINT)
+
+FLAG :: pixel_art("""
+wrrrrrrr........
+wrrrrrrrrrr.....
+wrrrrrrr........
+wrrrr...........
+w...............
+w...............
+w...............
+w...............
+w...............
+w...............
+w...............
+w...............
+w...............
+w...............
+w...............
+w...............
+""", PAINT)
+
+WORLD :: """
+                                                                            
+                                                                            
+                                                                            
+                            o o                                             
+                           -----                                            
+                                                              s o           
+           o            oo                                   ----           
+          ---    o     ----      o     o                  o                 
+                ---              ##    --                ###                
+  p     o    s          s        ##           s   o o  #####      s      F  
+################   ###################    ##################################
+################   ###################    ##################################
+"""
+
+# A block of earth, with grass on it if it is at the top
+earth(has_grass: bool): Picture =
+    image := new_image(16, 16, "#8a5a3b")
+    for (x, y) in [(3, 7), (11, 5), (7, 12), (13, 13), (1, 14)]: image.box(x, y, 2, 1, "#663931")
+    if has_grass:
+        image.box(0, 0, 16, 4, "#6abe30")
+        for x in 0..15 by 3: image.dot(x, 4, "#6abe30")
+    picture_of(image)
+
+plank(): Picture =
+    image := new_image(16, 5, "#d9a066")
+    image.box(0, 4, 16, 1, "#663931")
+    image.dot(15, 2, "#663931")
+    picture_of(image)
+
+model Game:
+    level: Level
+    hero: Sprite
+    coins: [Sprite]
+    slimes: [Sprite]
+    flags: [Sprite]
+    camera: Camera
+    lives = 3
+    points = 0
+    is_won = false
+
+    # What happens in one picture of the game. walk is from -1 to 1.
+    step(walk: float, jumps: bool, seconds: float) =
+        if lives == 0 or is_won: return
+        hero.speed_x = walk * 95
+        if walk != 0: hero.faces_left = walk < 0
+        if jumps and hero.is_on_ground: hero.speed_y = -270.0
+        hero.speed_y = min(400.0, hero.speed_y + 780 * seconds)
+        was_falling := hero.speed_y > 0
+        hero.move_in(level, seconds)
+        hero.play(if walk != 0 or not hero.is_on_ground: "run" else: "normal")
+
+        for coin in coins: coin.move(seconds)
+        points += coins.count(it.touches(hero))
+        coins = coins.where(not it.touches(hero))
+
+        for slime in slimes.where(it.playing != "flat"):
+            going := if slime.faces_left: -1 else: 1
+            ahead := if slime.faces_left: slime.x - 1 else: slime.x + slime.width
+            slime.speed_x = going * 25
+            slime.speed_y += 780 * seconds
+            slime.move_in(level, seconds)
+            if slime.is_at_wall or slime.is_on_ground and level.at(ahead, slime.y + slime.height) != "#": slime.faces_left = not slime.faces_left
+            if slime.touches(hero):
+                if was_falling and hero.y + hero.height < slime.y + slime.height:
+                    slime.play("flat")
+                    hero.speed_y = -180.0
+                    points += 2
+                else: self.lose()
+        for slime in slimes.where(it.playing == "flat"): slime.move(0)
+        if hero.y > level.height: self.lose()
+        if flags.any(it.touches(hero)): is_won = true
+
+    lose() =
+        lives -= 1
+        hero.x, hero.y, hero.speed_y = 32.0, 100.0, 0.0
+
+    draw(window: Window) =
+        camera.follow(hero, level, window)
+        window.clear("#639bff")
+        for i in 0..8:                              # hills, which move slower than the rest
+            window.circle(i * 90 - camera.x / 3, 190, 60, "#7fb2ff")
+        level.draw(window, camera)
+        for sprite in flags + coins + slimes: sprite.draw(window, camera)
+        if lives > 0: hero.draw(window, camera)
+        window.write(5, 5, "points {points}   lives {lives}", "#1a1c2c")
+        window.write(4, 4, "points {points}   lives {lives}")
+        if is_won or lives == 0:
+            window.box(50, 60, 220, 44, "#1a1c2c")
+            window.write(if is_won: 96 else: 88, 68, if is_won: "You won!" else: "Game over", "yellow", 2)
+            window.write(84, 90, "Press enter to play")
+
+start(): Game =
+    level := new_level(WORLD, {"#" = earth(true), "e" = earth(false), "-" = plank()}, solid = "#e", platforms = "-")
+    for row in 1..<level.rows.length:               # earth that has earth above it
+        for column in 0..<level.rows[row].length:
+            if level.rows[row][column] == "#" and level.rows[row - 1][column] in "#e": level.rows[row][column] = "e"
+    x, y := level.take("p")[0]
+    hero := new_sprite([STANDING], x, y)
+    hero.add_animation("run", [RUNNING, STANDING], 10)
+    slimes := level.take("s").map(place => new_sprite([SLIME], place[0], place[1] + 10))
+    for slime in slimes: slime.add_animation("flat", [FLAT_SLIME], loops = false)
+    coins := level.take("o").map(place => new_sprite([COIN, THIN_COIN], place[0] + 5, place[1] + 5, 4))
+    flags := level.take("F").map(place => new_sprite([FLAG], place[0], place[1]))
+    Game(level, hero, coins, slimes, flags, Camera())
+
+window := open_window("Coins and slimes", 320, 192, scale = 3)
+game := start()
+while window.next() and not window.is_held("escape"):
+    walk := window.stick_x()
+    if window.is_held("left") or window.is_held("pad_left"): walk = -1.0
+    if window.is_held("right") or window.is_held("pad_right"): walk = 1.0
+    jumps := window.was_pressed("up") or window.was_pressed("space") or window.was_pressed("pad_a")
+    game.step(walk, jumps, min(window.seconds(), 0.05))
+    if window.was_pressed("enter") and (game.is_won or game.lives == 0): game = start()
+    game.draw(window)

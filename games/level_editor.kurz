@@ -1,0 +1,141 @@
+# Draws levels with the mouse and saves them as a text file: kurz run level_editor.kurz level.txt
+# Click draws, right click empties, a click at the bottom or a key takes another letter, the arrows move over a large
+# level, z takes the last change back, and s saves. In a game: new_level(read("level.txt"), pictures)
+use game
+
+BAR :: 24
+LETTERS :: "#-/\\=opef*^+123456789"
+TINTS :: ["#5b6ee1", "#d9a066", "#99e550", "#6abe30", "#8595a1", "#fbf236", "#d95763", "#ac3232", "#5fcde4", "#d77bba"]
+
+color_of(letter: text): text = TINTS[(LETTERS.find(letter) + TINTS.length) % TINTS.length]
+
+model Editor:
+    path: text
+    rows: [text]
+    size = 12
+    letter = "#"
+    left = 0                # the first column and row that are shown
+    top = 0
+    before: [[text]] = []   # what the rows were, for z
+    is_saved = true
+
+    columns(): int = rows[0].length
+
+    # Makes the level larger if the place is outside
+    put(column: int, row: int, new: text) =
+        if column < 0 or row < 0 or column >= 1000 or row >= 1000: return
+        while rows.length <= row: rows.add(" " * self.columns())
+        if column >= self.columns(): rows = rows.map(it + " " * (column + 1 - it.length))
+        if rows[row][column] == new: return
+        rows[row] = rows[row][..<column] + new + rows[row][column + 1..]
+        is_saved = false
+
+    save() =
+        write(path, rows.join("\n") + "\n\n")       # the empty line at the end keeps a last row without blocks
+        is_saved = true
+
+    # One picture. false ends it
+    update(window: Window): bool =
+        if window.was_pressed("escape"): return false
+        if window.was_pressed("right"): left += 4
+        if window.was_pressed("left"): left = max(0, left - 4)
+        if window.was_pressed("down"): top += 2
+        if window.was_pressed("up"): top = max(0, top - 2)
+        if window.was_pressed("s"): self.save()
+        if window.was_pressed("z") and before:
+            rows = before.remove_last()
+            is_saved = false
+        for i in 0..<LETTERS.length:
+            if LETTERS[i] not in "sz" and window.was_pressed(LETTERS[i]): letter = LETTERS[i]
+        mouse_x, mouse_y := window.mouse_x(), window.mouse_y()
+        if mouse_y >= window.height - BAR:
+            place := mouse_x // 14
+            if window.was_pressed("click") and place < LETTERS.length: letter = LETTERS[place]
+            return true
+        if window.was_pressed("click") or window.was_pressed("right_click"):
+            before.add(rows.copy())
+            if before.length > 100: ignored := before.remove_at(0)
+        if window.is_held("click"): self.put(left + mouse_x // size, top + mouse_y // size, letter)
+        if window.is_held("right_click"): self.put(left + mouse_x // size, top + mouse_y // size, " ")
+        true
+
+    draw(window: Window) =
+        window.clear("#101018")
+        window.box(-left * size, -top * size, self.columns() * size, rows.length * size, "#20202c")
+        for row in top..<min(rows.length, top + window.height // size + 1):
+            for column in left..<min(self.columns(), left + window.width // size + 1):
+                now := rows[row][column]
+                if now != " ":
+                    x, y := (column - left) * size, (row - top) * size
+                    window.box(x, y, size - 1, size - 1, color_of(now))
+                    window.write(x + 2, y + 2, now, "black")
+        y := window.height - BAR
+        window.box(0, y, window.width, BAR, "#303040")
+        for i in 0..<LETTERS.length:
+            window.box(i * 14 + 1, y + 1, 12, 11, if LETTERS[i] == letter: "white" else: color_of(LETTERS[i]))
+            window.write(i * 14 + 3, y + 3, LETTERS[i], "black")
+        column, row := left + window.mouse_x() // size, top + window.mouse_y() // size
+        window.write(2, y + 15, "{column},{row}  {if is_saved: "saved" else: "s saves"}  z back")
+
+# The rows of a file, all of the same length, or an empty level
+open_editor(path: text): Editor =
+    rows := read(path, "").lines()
+    while rows and rows[-1] == "": rows.remove_at(-1)
+    if not rows: rows = (1..14).map(" " * 26)
+    longest := max(1, rows.map(it.length).max())
+    Editor(path, rows.map(it + " " * (longest - it.length)))
+
+if arguments().length == 0: print("Give the file of the level: kurz run level_editor.kurz level.txt")
+else:
+    editor := open_editor(arguments()[0])
+    window := open_window("Level: {editor.path}", 312, 192, scale = 3)
+    while window.next() and editor.update(window): editor.draw(window)
+    if not editor.is_saved: editor.save()
+
+test "drawing, taking back and saving a level":
+    test_window()
+    w := open_window("test", 312, 192)
+    e := open_editor("no_such_level.txt")
+    move_mouse(5, 5)
+    press("click")
+    check(e.update(w) and e.rows[0][0] == "#" and not e.is_saved)
+    check(w.next())
+    move_mouse(30, 5)
+    check(e.update(w) and e.rows[0][..<3] == "# #")
+    release("click")
+    check(w.next())
+    press("-")
+    check(e.update(w) and e.letter == "-")
+    release("-")
+    check(w.next())
+    move_mouse(14 * 5 + 3, 170)
+    press("click")
+    check(e.update(w) and e.letter == "o" and e.before.length == 1)
+    release("click")
+    check(w.next())
+    e.left = 20
+    move_mouse(310, 160)
+    press("click")
+    check(e.update(w) and e.columns() == 46 and e.rows[13][45] == "o" and e.rows.all(it.length == 46))
+    release("click")
+    e.draw(w)
+    check(w.next())
+    press("z")
+    check(e.update(w) and e.columns() == 26 and e.rows[0][..<3] == "# #")
+    release("z")
+    check(w.next())
+    move_mouse(5, 5)
+    e.left = 0
+    press("right_click")
+    check(e.update(w) and e.rows[0][..<3] == "  #")
+    release("right_click")
+    e.path = "level_of_the_test.txt"
+    e.save()
+    again := open_editor("level_of_the_test.txt")
+    check(again.rows == e.rows, "{again.rows} {e.rows}")
+    level := new_level(read("level_of_the_test.txt"), {}, size = 10)
+    check(level.rows.map(it.join("")) == e.rows and level.height == 140)
+    delete_file("level_of_the_test.txt")
+    press("escape")
+    check(not e.update(w))
+    w.close()

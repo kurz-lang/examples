@@ -1,0 +1,176 @@
+# Tag over a network: whoever is "it" touches another player to pass it on. Points are for not being it.
+# One plays as the host:     kurz run online_tag.kurz
+# The others join them:      kurz run online_tag.kurz 192.168.1.5
+use game
+use online
+
+COLORS_OF_PLAYERS :: ["#ffcd75", "#41a6f6", "#a7f070", "#ef7d57", "#b13e53", "#73eff7", "#f4f4f4", "#5d275d"]
+ARENA :: """
+####################
+#                  #
+#   ##        ##   #
+#   #    ##    #   #
+#        ##        #
+#  ##          ##  #
+#        ##        #
+#   #    ##    #   #
+#   ##        ##   #
+#                  #
+####################
+"""
+
+model Player:
+    sprite: Sprite
+    at: SmoothPlace
+    points: float = 0
+
+model Tag:
+    online: Online
+    level: Level
+    players: {int: Player}
+    me = 0                  # the number of this player; the host is 0
+    it_is = 0
+    safe: float = 0         # seconds until it can be passed on again
+    last_sent: float = 0
+    text = ""
+
+    add(number: int) =
+        block := picture_of(new_image(12, 12, COLORS_OF_PLAYERS[number % 8]))
+        places := [(24.0, 24.0), (280.0, 136.0), (280.0, 24.0), (24.0, 136.0)]
+        players[number] = Player(new_sprite([block], places[number % 4][0], places[number % 4][1]), SmoothPlace())
+
+    # The host decides who is it, and tells everybody everything 30 times a second
+    host_work(seconds: float) =
+        for event in online.events():
+            if event.kind == "joined":
+                self.add(event.from)
+                online.send("you {event.from}", event.from)
+            else if event.kind == "left":
+                players.remove(event.from)
+                if it_is == event.from: it_is = 0
+            else:
+                parts := event.words.split()
+                # Never trust what comes from outside: it must be two numbers inside the arena, and not a jump
+                if parts.length != 2 or event.from not in players: continue
+                x := try: float(parts[0]) catch: -1.0
+                y := try: float(parts[1]) catch: -1.0
+                player := players[event.from]
+                if x < 0 or y < 0 or x > level.width or y > level.height: continue
+                if not player.at.is_new and abs(x - player.at.goal_x) + abs(y - player.at.goal_y) > 60: continue
+                player.at.put(x, y)
+        safe = max(0.0, safe - seconds)
+        for number, player in players:
+            if number != it_is: player.points += seconds
+            if number != it_is and safe == 0 and it_is in players and player.sprite.touches(players[it_is].sprite):
+                it_is = number
+                safe = 1.0
+                break
+        last_sent += seconds
+        if last_sent > 1 / 30:
+            last_sent = 0
+            places: [text] := []
+            for number, player in players: places.add("{number} {round(player.sprite.x, 1)} {round(player.sprite.y, 1)} {round(player.points)}")
+            online.send_fast("{it_is};{places.join(";")}")
+
+    player_work(seconds: float) =
+        for event in online.events():
+            if event.kind == "left": text = "The host is gone"
+            if event.kind != "message": continue
+            if event.words.starts_with("you "):
+                me = int(event.words[4..])
+                continue
+            parts := event.words.split(";")
+            it_is = int(parts[0])
+            there: [int] := []
+            for part in parts[1..]:
+                number, x, y, points := part.split()
+                there.add(int(number))
+                if int(number) not in players: self.add(int(number))
+                players[int(number)].at.put(float(x), float(y))
+                players[int(number)].points = float(points)
+            for number in players.keys():
+                if number not in there: players.remove(number)
+        last_sent += seconds
+        if last_sent > 1 / 30 and me in players and me != 0:
+            last_sent = 0
+            online.send_fast("{round(players[me].sprite.x, 1)} {round(players[me].sprite.y, 1)}")
+
+    update(window: Window) =
+        seconds := window.seconds()
+        if online.is_host: self.host_work(seconds) else: self.player_work(seconds)
+        for number, player in players:
+            if number != me:
+                player.at.move(seconds)
+                player.sprite.x, player.sprite.y = player.at.x, player.at.y
+                continue
+            across := (if window.is_held("right"): 1 else: 0) - (if window.is_held("left"): 1 else: 0)
+            down := (if window.is_held("down"): 1 else: 0) - (if window.is_held("up"): 1 else: 0)
+            speed := if number == it_is: 100 else: 90
+            player.sprite.speed_x, player.sprite.speed_y = across * speed, down * speed
+            player.sprite.move_in(level, seconds)
+
+    draw(window: Window) =
+        window.clear("#1a1c2c")
+        level.draw(window)
+        for number, player in players:
+            if number == it_is: window.box(player.sprite.x - 2, player.sprite.y - 2, 16, 16, "red")
+            player.sprite.draw(window)
+            if number == me: window.write(player.sprite.x + 2, player.sprite.y - 10, "I")
+            window.write(4 + number * 40, 180, "{round(player.points)}", COLORS_OF_PLAYERS[number % 8])
+        if text != "": write_middle(window, text, 0, 320, 84, "white", 2)
+
+new_tag(online: Online): Tag =
+    wall := picture_of(new_image(16, 16, "#566c86"))
+    game := Tag(online, new_level(ARENA, {"#" = wall}), {})
+    if online.is_host: game.add(0) else: game.text = "Joining..."
+    game.me = if online.is_host: 0 else: -1
+    game
+
+main() =
+    given := arguments()
+    online := if given: join_online(given[0]) else: host_online()
+    window := open_window(if given: "Tag" else: "Tag: others join {own_address()}", 320, 192, scale = 3)
+    game := new_tag(online)
+    while window.next() and not window.was_pressed("escape"):
+        if game.me > 0 and game.text == "Joining...": game.text = ""
+        game.update(window)
+        game.draw(window)
+    online.close()
+
+main()
+
+test "two players see each other and pass it on, also when much is lost":
+    test_window()
+    test_online(20)
+    w := open_window("test", 320, 192)
+    host, guest := new_tag(host_online(17790)), new_tag(join_online("127.0.0.1", 17790))
+    passed, frames := 0, 0
+    until := seconds() + 12
+    while seconds() < until and passed < 2:
+        before := host.it_is
+        ignored := w.next()
+        host.update(w)
+        guest.update(w)
+        frames += 1
+        # Who is it runs to the other one, over the free top row
+        if guest.me in guest.players and 0 in guest.players:
+            chaser := if host.it_is == 0: host else: guest
+            other := if host.it_is == 0: host.players[guest.me].sprite else: guest.players[0].sprite
+            mine := chaser.players[chaser.me].sprite
+            mine.x += max(-3.0, min(3.0, other.x - mine.x))
+            mine.y += max(-3.0, min(3.0, other.y - mine.y))
+        if host.it_is != before: passed += 1
+        wait(0.004)
+    check(passed == 2, "{passed} times in {frames} pictures")
+    check(guest.players.length == 2 and guest.me == 1 and guest.players[0].points >= 0)
+    guest.draw(w)
+    guest.online.close()
+    ignored := w.next()
+    wait(0.05)
+    for i in 1..200:
+        host.update(w)
+        wait(0.002)
+    test_online(0)
+    check(host.players.length == 1)
+    host.online.close()
+    w.close()

@@ -1,0 +1,33 @@
+# Catch the falling stars: the game of https://kurz-lang.github.io/kurz/game.html
+use window
+
+model Star(x: float, y: float, speed: float)
+
+window := open_window("Catch the stars", 200, 150, scale = 4)
+basket := 90.0
+stars: [Star] := []
+points, lives := 0, 3
+until_next := 0.0
+
+while window.next() and not window.is_held("escape"):
+    time := window.seconds()
+    if lives > 0:
+        if window.is_held("left"): basket = max(0.0, basket - 140 * time)
+        if window.is_held("right"): basket = min(176.0, basket + 140 * time)
+        until_next -= time
+        if until_next < 0:
+            stars.add(Star(random(4, 195), 0, 40 + points * 3))
+            until_next = 1.2
+        for star in stars: star.y += star.speed * time
+        caught := stars.where(it.y > 136 and it.x > basket - 3 and it.x < basket + 27)
+        missed := stars.where(it.y > 150)
+        points += caught.length
+        lives -= missed.length
+        stars = stars.where(it not in caught and it not in missed)
+    elif window.was_pressed("enter"): stars, points, lives = [], 0, 3
+
+    window.clear("#0b1020")
+    for star in stars: window.circle(star.x, star.y, 3, "yellow")
+    window.box(basket, 140, 24, 6, "orange")
+    window.write(4, 4, "points {points}   lives {lives}")
+    if lives <= 0: window.write(24, 60, "Press enter to play", "orange")

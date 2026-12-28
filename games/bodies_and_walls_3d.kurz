@@ -1,0 +1,18 @@
+use space
+# bodies walking at random between many blocks: they must never be inside one
+blocks := [Block3D(0, -0.5, 0, 40, 1, 40)]
+for i in 1..150: blocks.add(Block3D(random(-150, 150) / 10, random(0, 30) / 10, random(-150, 150) / 10, random(2, 30) / 10, random(2, 20) / 10, random(2, 30) / 10))
+bad, steps, longest := 0, 0, 0.0
+t := seconds()
+for k in 1..60:
+    body := Body3D(random(-150, 150) / 10, 20, random(-150, 150) / 10)
+    for i in 1..1500:
+        if i % 30 == 1:
+            body.speed_x = random(-80, 80) / 10
+            body.speed_z = random(-80, 80) / 10
+            if body.is_on_ground: body.speed_y = 8.0
+        body.speed_y -= 20 / 60
+        body.move_in(blocks, 1 / 60)
+        steps += 1
+        if body.y > -1 and blocks.any(body.touches(it)): bad += 1
+print("inside a block: {bad} of {steps} steps, {round((seconds() - t) * 1000000 / steps, 1)} microseconds a step with the check")

@@ -1,0 +1,17 @@
+use game
+w := open_window("speed test", 1920, 1080)
+pictures := (0..7).map(picture_of(new_image(32, 32, ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "white"][it])))
+parts := [0.0] * 4
+for round_ in 1..60:
+    a := seconds()
+    w.clear("#101830")
+    b := seconds()
+    for i in 0..<2000: pictures[i % 8].draw(w, (i * 97 + round_ * 5) % 1900, (i * 53) % 1050)
+    c := seconds()
+    ignored := kurz_window_next(1000)
+    d := seconds()
+    parts[0] += b - a
+    parts[1] += c - b
+    parts[2] += d - c
+w.close()
+print("clear {round(parts[0] / 60 * 1000, 2)} ms, 2000 pictures {round(parts[1] / 60 * 1000, 2)} ms, showing {round(parts[2] / 60 * 1000, 2)} ms")

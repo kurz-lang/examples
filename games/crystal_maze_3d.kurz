@@ -1,0 +1,168 @@
+# The crystal maze, a 3D game: take all crystals and reach the gate before the ghost finds you.
+# kurz run crystal_maze_3d.kurz
+# w a s d or the arrows walk, the mouse looks around, escape lets the mouse go and then ends the game
+use space
+
+MAZE :: ["###############", "#p  #     c   #", "# # # ### ### #", "# #   #     # #", "# ##### ### # #", "#c    #   # # #", "##### # # # # #", "#   # # #c#   #", "# # # # ##### #", "# #   #     # #", "# ##### ### # #", "#   g #c  #  e#", "###############"]
+SIZE :: 3.0
+
+paint(first: text, second: text, is_brick: bool): Image =
+    image := new_image(16, 16, first)
+    if is_brick:
+        for i in 0..15:
+            for j in 0..15:
+                if j % 4 == 3 or i % 8 == (if j // 4 % 2 == 0: 7 else: 3): image.dot(i, j, second)
+    else:
+        for i in 1..60: image.dot(random(0, 15), random(0, 15), second)
+    image
+
+# A picture for something that always faces the player
+drawn(rows: [text], colors: {text: text}): Image =
+    image := new_image(rows[0].length, rows.length)
+    for y, row in rows:
+        for x, letter in row:
+            if letter in colors: image.dot(x, y, colors[letter])
+    image
+
+model Maze:
+    scene: Scene3D
+    body: Body3D
+    eye: Eye
+    blocks: [Block3D]
+    walls: Shape3D
+    ground: Shape3D
+    crystal: Shape3D
+    ghost: Shape3D
+    gate: Shape3D
+    crystals: [(float, float)]
+    ghost_x: float
+    ghost_z: float
+    gate_x: float
+    gate_z: float
+    time: float = 0
+    steps: float = 0
+    state = "playing"           # then "won" or "lost"
+
+    # Where to go from here to come closer to a place, around the walls
+    next_step(x: float, z: float, to_x: float, to_z: float): (float, float) =
+        across := MAZE[0].length
+        start, goal := round(z / SIZE) * across + round(x / SIZE), round(to_z / SIZE) * across + round(to_x / SIZE)
+        before := [-1] * (across * MAZE.length)
+        before[goal] = goal
+        waiting := [goal]
+        next := 0
+        while next < waiting.length and before[start] < 0:
+            here := waiting[next]
+            next += 1
+            for place in [here - across, here + 1, here + across, here - 1]:
+                if before[place] < 0 and MAZE[place // across][place % across] != "#":
+                    before[place] = here
+                    waiting.add(place)
+        if before[start] < 0 or start == goal: return (to_x, to_z)
+        (before[start] % across * SIZE, before[start] // across * SIZE)
+
+    update(window: Window) =
+        seconds := window.seconds()
+        if state != "playing": return
+        time += seconds
+        ahead := (if window.is_held("w") or window.is_held("up"): 1 else: 0) - (if window.is_held("s") or window.is_held("down"): 1 else: 0)
+        side := (if window.is_held("d"): 1 else: 0) - (if window.is_held("a"): 1 else: 0)
+        turning := (if window.is_held("right"): 1 else: 0) - (if window.is_held("left"): 1 else: 0)
+        eye.look(window.mouse_moved_x() * 0.15 + (turning + window.stick_x("right")) * 130 * seconds, -window.mouse_moved_y() * 0.15 - window.stick_y("right") * 90 * seconds)
+        speed := if ahead != 0 and side != 0: 3.2 else: 4.5
+        body.speed_x = eye.step_x(ahead - window.stick_y(), side + window.stick_x()) * speed
+        body.speed_z = eye.step_z(ahead - window.stick_y(), side + window.stick_x()) * speed
+        body.move_in(blocks, seconds)
+        steps += sqrt(body.speed_x * body.speed_x + body.speed_z * body.speed_z) * seconds
+        eye.x, eye.y, eye.z = body.x, body.y + 0.6 + sin(steps * 2.2) * 0.05, body.z
+        crystals = crystals.where(abs(it[0] - body.x) > 0.9 or abs(it[1] - body.z) > 0.9)
+        goal_x, goal_z := self.next_step(ghost_x, ghost_z, body.x, body.z)
+        away := max(0.001, sqrt((goal_x - ghost_x) * (goal_x - ghost_x) + (goal_z - ghost_z) * (goal_z - ghost_z)))
+        far := min(away, 1.7 * seconds)
+        ghost_x += (goal_x - ghost_x) / away * far
+        ghost_z += (goal_z - ghost_z) / away * far
+        if abs(ghost_x - body.x) < 0.8 and abs(ghost_z - body.z) < 0.8: state = "lost"
+        if not crystals and abs(gate_x - body.x) < 1.2 and abs(gate_z - body.z) < 1.2: state = "won"
+
+    draw(window: Window) =
+        scene.start(eye)
+        scene.draw(ground, 21, 0, 18)
+        scene.draw(walls, 0, 0, 0)
+        for (x, z) in crystals: scene.draw(crystal, x, 1.2 + sin(time * 3) * 0.15, z, time * 90, 45)
+        if not crystals: scene.draw(gate, gate_x, 1.25, gate_z, time * 60)
+        scene.draw_card(ghost, ghost_x, 1.3 + sin(time * 4) * 0.1, ghost_z)
+        window.write(6, 6, "Crystals left: {crystals.length}")
+        window.write(window.width - 60, 6, "{round(time)} s")
+        # The map
+        for y, row in MAZE:
+            for x, letter in row: if letter == "#": window.box(window.width - 66 + x * 4, 20 + y * 4, 4, 4, "#404860")
+        for (x, z) in crystals: self.point(window, x, z, "#60e0ff")
+        self.point(window, ghost_x, ghost_z, "red")
+        self.point(window, body.x, body.z, "yellow")
+        if not crystals: self.point(window, gate_x, gate_z, "#80ff80")
+        if state != "playing":
+            window.box(0, window.height / 2 - 24, window.width, 48, "#101018")
+            window.write(window.width / 2 - 68, window.height / 2 - 16, if state == "won": "You did it" else: "Caught!", if state == "won": "#80ff80" else: "red", 2)
+            window.write(window.width / 2 - 88, window.height / 2 + 8, "Enter: play once again")
+
+    point(window: Window, x: float, z: float, color: text) = window.box(window.width - 66 + round(x / SIZE * 4), 20 + round(z / SIZE * 4), 4, 4, color)
+
+new_maze(window: Window): Maze =
+    maker := ShapeMaker()
+    blocks := [Block3D(21, -0.5, 18, 60, 1, 60)]
+    crystals: [(float, float)] := []
+    start, ghost, gate := (0.0, 0.0), (0.0, 0.0), (0.0, 0.0)
+    for row, line in MAZE:
+        for column, letter in line:
+            x, z := column * SIZE, row * SIZE
+            match letter:
+                "#":
+                    maker.box(x, 1.5, z, SIZE, 3, SIZE)
+                    blocks.add(Block3D(x, 1.5, z, SIZE, 3, SIZE))
+                "c": crystals.add((x, z))
+                "p": start = (x, z)
+                "g": ghost = (x, z)
+                "e": gate = (x, z)
+    white_ghost := drawn(["  wwwwww  ", " wwwwwwww ", "wwbbwwbbww", "wwbbwwbbww", "wwwwwwwwww", "wwwwrrwwww", "wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww", "ww ww ww w"], {w = "#e8f0ff", b = "#102040", r = "#d04060"})
+    scene := new_scene(window, "#182038", far = 26)
+    scene.shade = 0.55
+    Maze(scene, Body3D(start[0], 0.9, start[1]), Eye(start[0], 1.5, start[1], 90), blocks, maker.shape().wear(paint("#8a5a44", "#5a3a30", true)), new_ground(60, 60, each = 3).wear(paint("#4a5a4a", "#3c4a3e", false)), new_box(0.5, 0.5, 0.5, "#60e0ff"), new_card(white_ghost, 1.6, 1.6), new_box(1.2, 2.5, 1.2, "#80ff80"), crystals, ghost[0], ghost[1], gate[0], gate[1])
+
+main() =
+    window := open_window("The crystal maze", 480, 270, scale = 2)
+    maze := new_maze(window)
+    is_held := true
+    window.hold_mouse()
+    while window.next():
+        if window.was_pressed("escape"):
+            if not is_held: break
+            is_held = false
+            window.hold_mouse(false)
+        if window.was_pressed("click") and not is_held:
+            is_held = true
+            window.hold_mouse()
+        if window.was_pressed("enter") and maze.state != "playing": maze = new_maze(window)
+        maze.update(window)
+        maze.draw(window)
+
+main()
+
+# Plays it to the end: looks where to go next, and walks there
+test "a player who knows the way wins, and one who stands still is caught":
+    test_window()
+    w := open_window("test", 160, 90)
+    maze := new_maze(w)
+    press("w")
+    while w.next() and maze.state == "playing" and maze.time < 200:
+        goal := if maze.crystals: maze.crystals[0] else: (maze.gate_x, maze.gate_z)
+        x, z := maze.next_step(maze.body.x, maze.body.z, goal[0], goal[1])
+        maze.eye.look_at(x, maze.eye.y, z)
+        maze.update(w)
+    release("w")
+    print("won with {round(maze.time)} s")
+    check(maze.state == "won" and not maze.crystals, "{maze.state} after {maze.time} s, {maze.crystals.length} left")
+    maze.draw(w)
+    maze = new_maze(w)
+    while w.next() and maze.state == "playing" and maze.time < 200: maze.update(w)
+    check(maze.state == "lost")
+    w.close()

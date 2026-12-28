@@ -1,0 +1,10 @@
+use window
+use images
+test_window()
+w := open_window("t", 420, 200)
+w.clear("#101020")
+for i, line in ["Ärger über Öl, süß. Café, garçon, être, naïf", "Señor ¿qué? ¡Año! São João, coração, Åse Ø Æ", "Zażółć gęślą jaźń Łódź ŻÓŁĆ Příliš žluťoučký", "İstanbul ışık ğüş Ștefan țară ő ű Þór ðæ", "Съешь ещё этих мягких французских булок", "СЪЕШЬ ЕЩЁ ЭТИХ МЯГКИХ ФРАНЦУЗСКИХ БУЛОК", "да выпей чаю. Їжак Єва ґанок цифра жук", "Ελληνικά: Καλημέρα κόσμε, ξψζφω ΑΒΓΔΘΛΞΠΣΦΨΩ", "αβγδεζηθικλμνξοπρσςτυφχψω άέήίόύώ", "€ £ ¥ ° § © × ÷ ± « » „a“ ‘b’ – — … ← → ↑ ↓ ♥ ★", "English stays the same: {1 + 1} 日"]: w.write(4, 4 + i * 17, line)
+image := new_image(420, 200)
+for y in 0..<200:
+    for x in 0..<420: image.dot(x, y, w.color(x, y))
+image.resized(1260, smooth = false).save("letters.png")

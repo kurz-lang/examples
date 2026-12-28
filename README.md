@@ -52,6 +52,10 @@ Or [try them in the browser](https://codespaces.new/kurz-lang/examples) with Git
 | [store/](store) | An online store with products, customers, orders and a web page |
 | [kurz-splitbill/](kurz-splitbill) | Splits a restaurant bill and keeps a budget, by Shayan |
 
+## Games
+
+[games/](games) has a platform game, a 3D maze, tag over a network and a level editor.
+
 ## Everyday work
 
 [everyday/](everyday) has a to-do list, a sales report, a log summary, memberships and a link shortener.
