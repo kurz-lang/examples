@@ -1,0 +1,25 @@
+use game
+# A real scene for 3 seconds in full HD: how long each picture takes, and whether the graphics card draws it
+w := open_window("busy game", 1920, 1080)
+block := picture_of(new_image(32, 32, "#406030"))
+glow := picture_of(new_image(96, 96, "#ff880050"))
+rows := (0..<34).map((0..<200).map(if (it * 7) % 5 < 2: "#" else: " ").join("")).join("\n")
+level := new_level(rows, {"#" = block}, size = 32)
+eye := Camera()
+sparks := Particles()
+busy, n := 0.0, 0
+for time in 1..180:
+    start := seconds()
+    w.clear("#101830")
+    eye.x = time * 6
+    level.draw(w, eye)
+    for i in 0..<150: glow.draw(w, (i * 97 + time * 4) % 1850, i * 53 % 1000)
+    sparks.burst(960, 540, 30, "yellow", 300)
+    sparks.move(w.seconds(), 200)
+    sparks.draw(w)
+    w.write(20, 20, "Points {time}", "white", 3)
+    ignored := kurz_window_next(1000)
+    if time > 60:
+        busy += seconds() - start
+        n += 1
+print("{round(busy / n * 1000, 1)} ms for each picture, card: {kurz_window_card(0)}")
