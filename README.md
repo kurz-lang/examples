@@ -46,6 +46,7 @@ Or [try them in the browser](https://codespaces.new/kurz-lang/examples) with Git
 |---|---|
 | [expenses.kurz](expenses.kurz) | A web app that keeps shared expenses in a database |
 | [login.kurz](login.kurz) | Accounts with passwords and cookies |
+| [kitchen.kurz](kitchen.kurz) | Orders that appear in the kitchen at once, without loading the page again |
 | [store/](store) | An online store with products, customers, orders and a web page |
 | [kurz-splitbill/](kurz-splitbill) | Splits a restaurant bill and keeps a budget, by Shayan |
 

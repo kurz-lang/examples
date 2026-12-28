@@ -1,0 +1,44 @@
+# Orders of a restaurant that appear in the kitchen at once, without loading the page again. Start it with:
+# kurz run kitchen.kurz, then open http://localhost:8000 and http://localhost:8000/kitchen in two windows.
+model Order:
+    table_number: int
+    dish: text
+    done: bool = false
+
+orders := table("kitchen.db", Order)
+
+shown(order) = "Table {order.table_number}: {order.dish}"
+
+waiter(request) = page("""
+<h1>New order</h1>
+<form action="/orders" method="post">
+Table <input name="table" type="number" min="1" required> Dish <input name="dish" required> <button>Send</button>
+</form>
+""")
+
+add_order(request) =
+    order := Order(int(request.form.get("table", "0")), request.form.get("dish", "").trim())
+    if not order.dish: fail(422, "which dish?")
+    orders.add(order)
+    publish("kitchen", shown(order))
+    redirect("/")
+
+# textContent, so that nothing in an order can become a part of the page
+kitchen(request) = page("""
+<h1>Kitchen</h1>
+<ul id="orders">{orders.where("not done").map(x => "<li>{escape_html(shown(x))}</li>").join("")}</ul>
+<script>
+new EventSource("/kitchen/news").onmessage = event => \{
+    const line = document.createElement("li")
+    line.textContent = event.data
+    document.getElementById("orders").append(line)
+}
+</script>
+""")
+
+serve(8000, {
+    "GET /" = waiter
+    "POST /orders" = add_order
+    "GET /kitchen" = kitchen
+    "GET /kitchen/news" = request => listen("kitchen")
+})
