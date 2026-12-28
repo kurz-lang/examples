@@ -1,7 +1,7 @@
 # The packages that this project uses, at these versions. "kurz install" gets them all.
-game https://github.com/kurz-lang/libraries//game 2b0d434c7859312b48e68c0735b356514c8658ac
+game https://github.com/kurz-lang/libraries//game 7b1abbcabcd0b233abc69dfb99ac6628c8908fcb
 images https://github.com/kurz-lang/libraries//images 7fea50d68f5678827d7023abd936ebd40a15b579
 online https://github.com/kurz-lang/libraries//online 3b3cd0e2101322bcd55e8a13e852ae93ed519ad1
 sound https://github.com/kurz-lang/libraries//sound 7fea50d68f5678827d7023abd936ebd40a15b579
-space https://github.com/kurz-lang/libraries//space 2b0d434c7859312b48e68c0735b356514c8658ac
-window https://github.com/kurz-lang/libraries//window 4a9d77a49f15a8721130f629e0c30b3d7218ada2
+space https://github.com/kurz-lang/libraries//space 7b1abbcabcd0b233abc69dfb99ac6628c8908fcb
+window https://github.com/kurz-lang/libraries//window 7b1abbcabcd0b233abc69dfb99ac6628c8908fcb
