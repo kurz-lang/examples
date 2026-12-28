@@ -1,0 +1,13 @@
+# A server that stays quick while it waits: for a password to be checked, or for another website.
+# Try http://localhost:8000/check?password=tea and http://localhost:8000/other, and ask for / meanwhile.
+saved := hash_password("tea")
+
+check_it(request) =
+    given := request.query.get("password", "")
+    answer_later(start_check_password(given, saved), right => if right: page("Welcome") else: fail(401, "wrong"))
+
+serve(8000, {
+    "GET /" = request => "This is always answered at once"
+    "GET /check" = check_it
+    "GET /other" = request => answer_later(start_fetch("https://example.com"), found => "It answered with {found.text.length} letters")
+})

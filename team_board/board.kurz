@@ -1,6 +1,6 @@
 # A board for a team: accounts, tasks that everyone sees move at once, and a page with numbers.
 # In this folder: kurz install accounts, kurz install live, kurz install pages, and then: kurz run board.kurz
-# The first account that signs up is the admin, who can also remove tasks.
+# The first member can also remove finished tasks.
 use accounts
 use live
 use pages
@@ -45,12 +45,6 @@ home(request) =
     body := new_task + side_by_side(PLACES.keys().map(p => column(p))) + log_out
     live_page("Team board", page_frame("Team board", body, MENU), "/changes", page_style() + STYLE)
 
-sign_up(request) =
-    is_first := members.all.count() == 0
-    answer := members.sign_up(request)
-    if is_first: members.all.run("update Account set role = 'admin'")
-    answer
-
 add_task(request) =
     account := members.need(request)
     task := Task(request.form.get("name", "").trim(), owner = account.name, turn = tasks.count())
@@ -79,11 +73,11 @@ numbers(request) =
     account := members.need(request)
     done := tasks.query(Finished, "select owner, count(*) as tasks from Task where place = 'done' group by owner order by tasks desc")
     counts := PLACES.keys().map(p => big_number(PLACES[p], "{tasks.count("place = ?", p)}"))
-    clean := if account.role == "admin": "<form method=\"post\" action=\"/clean\" data-confirm=\"Remove all finished tasks?\"><button>Remove finished tasks</button></form>" else: ""
+    clean := if account.id == 1: "<form method=\"post\" action=\"/clean\" data-confirm=\"Remove all finished tasks?\"><button>Remove finished tasks</button></form>" else: ""
     styled_page("Team board", side_by_side(counts) + card("Finished by", bar_chart(done.map(.owner), done.map(.tasks))) + clean, MENU)
 
 clean_up(request) =
-    members.need(request, "admin")
+    if members.need(request).id != 1: fail(403, "only the first member can do this")
     tasks.run("delete from Task where place = 'done'")
     redirect("/numbers")
 
@@ -93,7 +87,7 @@ listen_in(request) =
 
 serve(8000, {
     "GET /" = home
-    "POST /signup" = sign_up
+    "POST /signup" = request => members.sign_up(request)
     "POST /login" = request => members.log_in(request)
     "POST /logout" = request => members.log_out(request)
     "POST /tasks" = add_task
