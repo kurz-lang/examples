@@ -176,7 +176,7 @@ WORLD :: """
                 ----              oo        -----                             ----                                                  
              o         o                 o                 oo        o     o             s          o     o                         
             ---                   ##    ---               ####            ---          ######            ---  ## o                  
- b p ft ooofx  s  xfb     fxt s fx## b f          bx sf ###### t f      b  x f s fx ######### bt       of   ob##### xf s t fxb F    
+  bf t  p ofx  s  xfb     fxt s fx## b f          bx sf ###### t f      b  x f s fx ######### bt       of   ob##### xf s t fxb F    
 ######################~~~#####################~~~###################~~~############################~~~##############################
 ######################www#####################www###################www############################www##############################
 """
@@ -237,13 +237,17 @@ cloud(): Picture =
     image.box(10, 19, 36, 2, "#d5ecff")
     picture_of(image)
 
+GROUND :: 160       # how far down the grass is, in pixels
+DEEP :: 14          # rows of earth below the drawing of the world, for windows that are high
+
 # The sky gets lighter towards the ground
-sky(width: int, height: int): Picture =
+sky(width: int, ground: int): Picture =
+    height := max(ground, 8)
     image := new_image(width, height)
     colors := ["#4aa3f0", "#5cb0f4", "#70bdf7", "#86caf9", "#9dd7fb", "#b5e3fb", "#cdeefa", "#e2f5f3"]
-    for y in 0..<height: image.box(0, y, width, 1, colors[min(7, y * 8 // (height - 20))])
-    image.circle(262, 34, 17, "#fff0a8")
-    image.circle(262, 34, 13, "#fffbe0")
+    for y in 0..<height: image.box(0, y, width, 1, colors[min(7, y * 8 // height)])
+    image.circle(width - 58, 44, 17, "#fff0a8")
+    image.circle(width - 58, 44, 13, "#fffbe0")
     picture_of(image)
 
 # Hills that go on without a seam when they are drawn beside each other
@@ -344,8 +348,8 @@ model Game:
 
         feet := hero.y + hero.height
         if hero.is_on_ground and "#" == level.at(hero.x - 8, feet) and "#" == level.at(hero.x + 20, feet): safe_x, safe_y = hero.x, hero.y
-        if lives > 0 and hero.y > level.height - 16:  # into the water
-            sparks.burst(hero.x + 6, level.height - 22, 25, "#d5ecff", 110, 0.6, 2)
+        if lives > 0 and hero.y > GROUND + 16:  # into the water
+            sparks.burst(hero.x + 6, GROUND + 8, 25, "#d5ecff", 110, 0.6, 2)
             self.lose()
             gone = 0.6
         if flag.touches(hero):
@@ -381,36 +385,47 @@ model Game:
     lose() =
         lives -= 1
         self.sing([294.0, 220.0, 147.0], 0.08)
-        sparks.burst(hero.x + 6, min(hero.y + 6, level.height - 10), 12, "#e5484d", 90, 0.5, 2)
+        sparks.burst(hero.x + 6, min(hero.y + 6, float(GROUND + 10)), 12, "#e5484d", 90, 0.5, 2)
         if lives == 0: hero.speed_y = -230.0
 
     draw(window: Window, art: Art) =
-        if lives > 0 and gone <= 0: camera.follow(hero, level, window)
+        # The window can have any shape: the ground is near its lower end, and higher if there are buttons below it
+        wide, high := window.width, window.height
+        if lives > 0 and gone <= 0:
+            camera.x = max(0.0, min(float(level.width - wide), hero.x - wide * (if wide < high: 0.32 else: 0.42)))
+            below := if wide < high: high / 3 else: max(34, high / 5)
+            camera.y = round(min(GROUND + below - high, hero.y - 30))
+        ground := round(GROUND - camera.y)
+        if art.sky.width != wide or art.sky_ground != ground: art.sky, art.sky_ground = sky(wide, ground), ground
         art.sky.draw(window, 0, 0)
-        for i in 0..4: art.cloud.draw(window, (i * 97 + 1000 * 485 - round(time * 4 + camera.x * 0.1)) % 485 - 60, 14 + i * 37 % 60)
-        for (hill, speed, y) in [(art.far_hills, 0.2, 74), (art.near_hills, 0.45, 100)]:
-            left := round(camera.x * speed) % hill.width
-            hill.draw(window, -left, y)
-            if left > hill.width - window.width: hill.draw(window, hill.width - left, y)
+        around := wide + 120
+        for i in 0..<around // 95: art.cloud.draw(window, (i * 97 + 1000 * around - round(time * 4 + camera.x * 0.1)) % around - 60, 24 + i * 37 % max(20, ground - 95))
+        for (hill, speed, y) in [(art.far_hills, 0.2, ground - 74), (art.near_hills, 0.45, ground - 48)]:
+            left := -(round(camera.x * speed) % hill.width)
+            while left < wide:
+                hill.draw(window, left, y)
+                left += hill.width
         for plant in plants: draw_near(plant, window, camera)
         level.draw(window, camera)
         for sprite in coins + slimes: draw_near(sprite, window, camera)
         flag.draw(window, camera)
         if gone <= 0 and (thrown > 0 or floor(blinks * 12) % 2 == 0): hero.draw(window, camera)
         sparks.draw(window, camera)
-        for i in 0..2: (if i < lives: art.heart else: art.lost_heart).draw(window, 6 + i * 10, 6)
-        art.coin.draw(window, 270, 6)
-        write_shaded(window, "{all_coins - coins.length}/{all_coins}", 281, 6)
+        for i in 0..2: (if i < lives: art.heart else: art.lost_heart).draw(window, 14 + i * 10, 10)
+        art.coin.draw(window, wide - 68, 10)
+        write_shaded(window, "{all_coins - coins.length}/{all_coins}", wide - 57, 10)
+        top := max(30, ground // 2 - 50)
         if not has_moved:
-            write_centered(window, "Fox run", 40, "#ffd84a", 3)
-            write_centered(window, "Jump on the slimes,", 72)
-            write_centered(window, "and bring the fox to the flag", 84)
+            write_centered(window, "Fox run", top, "#ffd84a", 3)
+            write_centered(window, "Jump on the slimes,", top + 30)
+            write_centered(window, "and reach the flag", top + 42)
         if is_won or lives == 0:
-            window.box(38, 42, 244, 62, "#3b2137")
-            window.box(40, 44, 240, 58, if is_won: "#3f9a4c" else: "#c9572b")
-            write_centered(window, if is_won: "You did it!" else: "Game over", 51, "#ffd84a", 2)
-            write_centered(window, "{all_coins - coins.length} of {all_coins} coins", 73)
-            if since_end > 0.8: write_centered(window, "Jump to play again", 87)
+            left := wide // 2 - 94
+            window.box(left, top, 188, 62, "#3b2137")
+            window.box(left + 2, top + 2, 184, 58, if is_won: "#3f9a4c" else: "#c9572b")
+            write_centered(window, if is_won: "You did it!" else: "Game over", top + 9, "#ffd84a", 2)
+            write_centered(window, "{all_coins - coins.length} of {all_coins} coins", top + 31)
+            if since_end > 0.8: write_centered(window, "Jump to play again", top + 45)
 
 # Only what can be seen
 draw_near(sprite: Sprite, window: Window, camera: Camera) =
@@ -421,15 +436,17 @@ write_shaded(window: Window, words: text, x: float, y: float, color = "white", s
     window.write(x, y, words, color, size)
 
 write_centered(window: Window, words: text, y: float, color = "white", size = 1) =
-    write_shaded(window, words, (window.width - words.length * 8 * size) / 2, y, color, size)
+    write_shaded(window, words, (window.width - words.length * 8 * size) // 2, y, color, size)
 
-model Art(sky: Picture, cloud: Picture, far_hills: Picture, near_hills: Picture, heart: Picture, lost_heart: Picture, coin: Picture)
+model Art(sky: Picture, sky_ground: int, cloud: Picture, far_hills: Picture, near_hills: Picture, heart: Picture, lost_heart: Picture, coin: Picture)
 
 start(): Game =
     level := new_level(WORLD, {"#" = earth(true), "e" = earth(false), "-" = plank(), "~" = water(true), "w" = water(false)}, solid = "#e", platforms = "-")
     for row in 1..<level.rows.length:               # earth that has earth above it
         for column in 0..<level.rows[row].length:
             if level.rows[row][column] == "#" and level.rows[row - 1][column] in "#e": level.rows[row][column] = "e"
+    for i in 1..DEEP: level.rows.add(level.rows[-1].map(if it == "#": "e" else: it))
+    level.height = level.rows.length * 16
     x, y := level.take("p")[0]
     hero := new_sprite([pixel_art(FOX + STANDING.trim(), PAINT)], x, y + 2)
     hero.width, hero.height = 12, 14
@@ -451,7 +468,7 @@ start(): Game =
     Game(level, hero, coins, slimes, flag, plants, coins.length, hero.x, hero.y, Camera(), Particles(), [])
 
 window := open_window("Fox run", 320, 180, scale = 3)
-art := Art(sky(320, 180), cloud(), hills(480, 110, [(2, 14.0), (5, 8.0), (11, 3.0)], "#8fc4e8", "#a9d6f2"), hills(640, 90, [(3, 10.0), (7, 5.0), (16, 2.0)], "#6fbf8f", "#8fd6a0"), pixel_art(HEART, PAINT), pixel_art(LOST_HEART, PAINT), pixel_art(COIN, PAINT))
+art := Art(sky(320, 160), 0, cloud(), hills(480, 110, [(2, 14.0), (5, 8.0), (11, 3.0)], "#8fc4e8", "#a9d6f2"), hills(640, 90, [(3, 10.0), (7, 5.0), (16, 2.0)], "#6fbf8f", "#8fd6a0"), pixel_art(HEART, PAINT), pixel_art(LOST_HEART, PAINT), pixel_art(COIN, PAINT))
 game := start()
 while window.next() and not window.is_held("escape"):
     walk := window.stick_x()
