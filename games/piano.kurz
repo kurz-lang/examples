@@ -1,0 +1,32 @@
+# A small piano: the keys a to k play notes, a click on a key does too, and space plays a melody. Also runs in a browser.
+use game
+use sound
+
+NOTES :: [("a", "C", 262), ("s", "D", 294), ("d", "E", 330), ("f", "F", 349), ("g", "G", 392), ("h", "A", 440), ("j", "B", 494), ("k", "C", 523)]
+MELODY :: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0]
+
+window := open_window("Piano", 256, 120, scale = 4)
+glow := [0.0] * NOTES.length
+next_note, pause := MELODY.length, 0.0
+
+play(number) =
+    sound := play_tone(NOTES[number][2], 0.35, volume = 0.4, wave = "triangle")
+    glow[number] = 1
+
+while window.next() and not window.was_pressed("escape"):
+    if window.was_pressed("space"): next_note, pause = 0, 0
+    if next_note < MELODY.length:
+        pause -= window.seconds()
+        if pause <= 0:
+            play(MELODY[next_note])
+            next_note += 1
+            pause = if next_note % 7 == 0: 0.8 else: 0.4
+    window.clear("#1a1c2c")
+    window.write(8, 8, "a to k or click, space: melody")
+    for i, (key, name, _) in NOTES:
+        x := 8 + i * 30
+        if window.was_pressed(key) or window.was_pressed("click") and window.mouse_x() in x..<x + 28 and window.mouse_y() in 30..<110: play(i)
+        window.box(x, 30, 28, 80, if glow[i] > 0.05: "#fbf236" else: "white")
+        window.write(x + 10, 80, name, "black")
+        window.write(x + 10, 94, key, "#808080")
+        glow[i] *= 0.9
