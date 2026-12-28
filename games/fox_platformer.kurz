@@ -128,13 +128,23 @@ model Game:
     lives = 3
     points = 0
     is_won = false
+    since_jump: float = 1       # seconds since jump was pressed, and since the ground was left
+    since_ground: float = 1
+    is_jumping = false
 
-    # What happens in one picture of the game. walk is from -1 to 1.
-    step(walk: float, jumps: bool, seconds: float) =
+    # What happens in one picture of the game. walk is from -1 to 1. A jump counts a little too early or too late, and
+    # letting go makes it lower.
+    step(walk: float, jumps: bool, holds_jump: bool, seconds: float) =
         if lives == 0 or is_won: return
         hero.speed_x = walk * 95
         if walk != 0: hero.faces_left = walk < 0
-        if jumps and hero.is_on_ground: hero.speed_y = -270.0
+        since_jump = if jumps: 0.0 else: since_jump + seconds
+        since_ground = if hero.is_on_ground: 0.0 else: since_ground + seconds
+        if since_jump < 0.12 and since_ground < 0.09:
+            hero.speed_y = -270.0
+            since_jump, since_ground, is_jumping = 1.0, 1.0, true
+        if hero.speed_y >= 0: is_jumping = false
+        if is_jumping and not holds_jump and hero.speed_y < -110: hero.speed_y = -110.0
         hero.speed_y = min(400.0, hero.speed_y + 780 * seconds)
         was_falling := hero.speed_y > 0
         hero.move_in(level, seconds)
@@ -201,6 +211,7 @@ while window.next() and not window.is_held("escape"):
     if window.is_held("left") or window.is_held("pad_left"): walk = -1.0
     if window.is_held("right") or window.is_held("pad_right"): walk = 1.0
     jumps := window.was_pressed("up") or window.was_pressed("space") or window.was_pressed("pad_a")
-    game.step(walk, jumps, min(window.seconds(), 0.05))
+    holds_jump := window.is_held("up") or window.is_held("space") or window.is_held("pad_a")
+    game.step(walk, jumps, holds_jump, min(window.seconds(), 0.05))
     if window.was_pressed("enter") and (game.is_won or game.lives == 0): game = start()
     game.draw(window)
