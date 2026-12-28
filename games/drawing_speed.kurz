@@ -1,0 +1,45 @@
+# How long one picture of a game in full HD takes, for the kinds of drawing that games do. 16 ms is the most for 60 a second.
+use game
+
+w := open_window("drawing speed", 1920, 1080)
+solid := picture_of(new_image(32, 32, "orange"))
+round_one := picture_of(new_image(64, 64, "#00000000"))
+for y in 0..63:
+    for x in 0..63:
+        far := (x - 31.5) * (x - 31.5) + (y - 31.5) * (y - 31.5)
+        if far < 1000: round_one.pixels[(y * 64 + x) * 4 + 3] = if far < 800: 255 else: 128
+glow := picture_of(new_image(128, 128, "#ff880060"))
+back := picture_of(new_image(1920, 1080, "#203050"))
+large := picture_of(new_image(480, 270, "#305020"))
+
+measure(name: text, job) =
+    drawing, showing := 0.0, 0.0
+    for round_ in 1..30:
+        a := seconds()
+        w.clear("#101830")
+        job(round_)
+        b := seconds()
+        ignored := kurz_window_next(1000)
+        drawing += b - a
+        showing += seconds() - b
+    print("{name}: {round(drawing / 30 * 1000, 1)} ms drawing, {round(showing / 30 * 1000, 1)} ms showing")
+
+measure("nothing", n => w.dot(n, 1))
+measure("a background", n => back.draw(w, 0, 0))
+measure("a background, 4 times enlarged", n => large.draw(w, 0, 0, size = 4))
+draw_blocks(n) =
+    for i in 0..<2000: solid.draw(w, (i * 97 + n * 5) % 1900, i * 53 % 1050)
+measure("2000 blocks of 32 pixels", draw_blocks)
+draw_round(n) =
+    for i in 0..<1000: round_one.draw(w, (i * 97 + n * 5) % 1900, i * 53 % 1050)
+measure("1000 round pictures of 64 pixels", draw_round)
+draw_glows(n) =
+    for i in 0..<300: glow.draw(w, (i * 97 + n * 5) % 1900, i * 53 % 1050)
+measure("300 see-through glows of 128 pixels", draw_glows)
+draw_pictures(n) =
+    for i in 0..<200: round_one.draw(w, (i * 97 + n * 5) % 1900, i * 53 % 1050, size = 4)
+measure("200 pictures of 64 pixels, 4 times enlarged", draw_pictures)
+draw_lines(n) =
+    for i in 0..<20: w.write(10, i * 20, "The quick brown fox jumps over the lazy dog", size = 2)
+measure("20 lines of text", draw_lines)
+w.close()
