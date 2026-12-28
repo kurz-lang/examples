@@ -1,121 +1,259 @@
-# A platform game with a fox: left, right and up (or space), also with a gamepad. Take every coin, jump on the slimes, and reach
-# the flag. Escape ends the game.
+# A platform game with a fox: left, right and up (or space), also with a gamepad or on a phone. Take the coins, jump on the
+# slimes, and reach the flag. Escape ends the game. Everything in it is made here: pictures, level and sounds.
 use game
+use sound
 
-PAINT :: {k = "#1a1c2c", r = "#d95763", w = "white", g = "#6abe30", d = "#37946e", y = "#fbf236", o = "#df7126"}
+PAINT :: {k = "#3b2137", o = "#f0853a", d = "#c9572b", w = "#fff4e0", b = "#1a1c2c", g = "#7ad04b", h = "#c4f07a", e = "#3f9a4c", y = "#ffd84a", W = "#fffbd0", m = "#e09a2c", r = "#e5484d", p = "#ff9aa2", n = "#8a5a3b", l = "#4faf4e", L = "#7fd05a", D = "#2f7d4a", s = "#c8ccd8"}
 
-STANDING :: pixel_art("""
-.o......o.
-.oo....oo.
-.koooooko.
-.oooooooo.
-.okoooooko
-.oowwwwwoo
-..owwkwwo.
-...oooooo.
-oo.owwwoo.
-wooowwwoo.
-.ooooooo..
-..kk..kk..
-""", PAINT)
-
-RUNNING :: pixel_art("""
-.o......o.
-.oo....oo.
-.koooooko.
-.oooooooo.
-.okoooooko
-.oowwwwwoo
-..owwkwwo.
-o..oooooo.
-woo.owwwoo
-.woowwwwo.
-.ooo..ooo.
-kk......kk
-""", PAINT)
-
-SLIME :: pixel_art("""
-....gggg....
-..gggggggg..
-.ggwkggwkgg.
-.gggggggggg.
-gggggggggggg
-dddddddddddd
-""", PAINT)
-
-FLAT_SLIME :: pixel_art("""
-............
-..gggggggg..
-.gwkggggwkg.
-gggggggggggg
-dddddddddddd
-""", PAINT)
-
-COIN :: pixel_art("""
-.yyyy.
-yywwyy
-ywyyoy
-ywyyoy
-yyooyy
-.yyyy.
-""", PAINT)
-
-THIN_COIN :: pixel_art("""
-..yy..
-..wy..
-..wo..
-..wo..
-..yo..
-..yy..
-""", PAINT)
-
-FLAG :: pixel_art("""
-wrrrrrrr........
-wrrrrrrrrrr.....
-wrrrrrrr........
-wrrrr...........
-w...............
-w...............
-w...............
-w...............
-w...............
-w...............
-w...............
-w...............
-w...............
-w...............
-w...............
-w...............
-""", PAINT)
-
-WORLD :: """
-                                                                            
-                                                                            
-                                                                            
-                            o o                                             
-                           -----                                            
-                                                              s o           
-           o            oo                                   ----           
-          ---    o     ----      o     o                  o                 
-                ---              ##    --                ###                
-  p     o    s          s        ##           s   o o  #####      s      F  
-################   ###################    ##################################
-################   ###################    ##################################
+FOX :: """
+..............k..k..
+.............kokkok.
+.............koooook
+.kkk.........kobobok
+kwwok........kowwwok
+kwoook..kkkkkkowbwok
+.kooookkooooookwwwk.
+..kooookoooooookkk..
+...kkkooooooowwk....
+.....kooooowwwwk....
+.....kddoowwwddk....
+"""
+STANDING :: """
+.....kdk....kdk.....
+.....kbk....kbk.....
+.....kkk....kkk.....
+"""
+WIDE_STEP :: """
+....kdk......kdk....
+...kbk........kbk...
+...kk..........kk...
+"""
+SHORT_STEP :: """
+......kdk..kdk......
+.......kbkkbk.......
+........kkkk........
 """
 
-# A block of earth, with grass on it if it is at the top
+SLIME :: """
+.....kkkkkk.....
+...kkhhggggkk...
+..khhggggggggk..
+.khgwbggwbgggk..
+.kgggwbggwbgggk.
+.kggggggggggggk.
+kgggggkkkkgggggk
+keeggggggggggeek
+keeeeeeeeeeeeeek
+.kkkkkkkkkkkkkk.
+"""
+LOW_SLIME :: """
+.....kkkkkk.....
+...kkhhggggkk...
+..khhggggggggk..
+.khgwbggwbgggk..
+.kgggwbggwbgggk.
+kgggggkkkkgggggk
+keeggggggggggeek
+keeeeeeeeeeeeeek
+.kkkkkkkkkkkkkk.
+"""
+FLAT_SLIME :: """
+...kkkkkkkkkk...
+.kkgwbggggwbgkk.
+keeeeeeeeeeeeeek
+.kkkkkkkkkkkkkk.
+"""
+
+COIN :: """
+..kkkk..
+.kyyyyk.
+kyWyyymk
+kyWyyymk
+kyWyyymk
+kyyyyymk
+.kymmmk.
+..kkkk..
+"""
+TURNING_COIN :: """
+...kk...
+..kyyk..
+..kWmk..
+..kWmk..
+..kWmk..
+..kymk..
+..kmmk..
+...kk...
+"""
+THIN_COIN :: """
+...kk...
+...km...
+...km...
+...km...
+...km...
+...km...
+...km...
+...kk...
+"""
+
+HEART :: """
+.kk.kk.
+krrkrrk
+krprrrk
+krrrrrk
+.krrrk.
+..krk..
+...k...
+"""
+LOST_HEART :: """
+.kk.kk.
+k..k..k
+k.....k
+k.....k
+.k...k.
+..k.k..
+...k...
+"""
+
+FLAG :: """
+.kk.............
+kyyk............
+kyyk............
+.kskkkkk........
+.ksrrrrrkkkk....
+.ksrrrrrrrrrkk..
+.ksrpprrrrrrrrk.
+.ksrrrrrrrrrkk..
+.ksrrrrrkkkk....
+.kskkkkk........
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+.ksk............
+"""
+
+BUSH :: """
+......kkkk..........
+....kkLLllkkkkk.....
+...kLLllllkLLllkk...
+.kkLLlllllllllllDk..
+kLLlllllllllllllDDk.
+kLlllllDllllllDlDDDk
+klllllDDDlllllDDDDDk
+kDDDDDDDDDDDDDDDDDDk
+"""
+FLOWER :: """
+.rr..
+rryrr
+.rr..
+..D..
+D.D..
+.DDD.
+"""
+
+# Row by row: # earth, - a plank, o coins, s slimes, t trees, b bushes, f flowers, p the fox, F the flag. Slimes turn at an x, and
+# ~ and w are water.
+WORLD :: """
+                                                                                                                                    
+                                                                                                                                    
+                                                                                                                                    
+                                                                                    oo                                              
+                                                                                   ----                                             
+                 oo                          ooo                               oo                                                   
+                ----              oo        -----                             ----                                                  
+             o         o                 o                 oo        o     o             s          o     o                         
+            ---                   ##    ---               ####            ---          ######            ---  ## o                  
+ b p ft ooofx  s  xfb     fxt s fx## b f          bx sf ###### t f      b  x f s fx ######### bt       of   ob##### xf s t fxb F    
+######################~~~#####################~~~###################~~~############################~~~##############################
+######################www#####################www###################www############################www##############################
+"""
+
 earth(has_grass: bool): Picture =
-    image := new_image(16, 16, "#8a5a3b")
-    for (x, y) in [(3, 7), (11, 5), (7, 12), (13, 13), (1, 14)]: image.box(x, y, 2, 1, "#663931")
+    image := new_image(16, 16, "#9a6240")
+    for (x, y) in [(3, 8), (11, 6), (6, 12), (13, 13)]:
+        image.box(x, y, 3, 2, "#7d4a35")
+        image.box(x, y, 2, 1, "#b57a50")
     if has_grass:
-        image.box(0, 0, 16, 4, "#6abe30")
-        for x in 0..15 by 3: image.dot(x, 4, "#6abe30")
+        image.box(0, 0, 16, 5, "#63bf45")
+        image.box(0, 0, 16, 1, "#2f7d4a")
+        image.box(0, 1, 16, 1, "#a5e65f")
+        for x in 0..15 by 4:
+            image.box(x, 5, 2, 2, "#63bf45")
+            image.box(x + 2, 5, 2, 1, "#3f9a4c")
+            image.dot(x, 7, "#3f9a4c")
+    picture_of(image)
+
+water(is_top: bool): Picture =
+    image := new_image(16, 16, if is_top: "none" else: "#2b6fc2")
+    if is_top:
+        image.box(0, 7, 16, 9, "#3b8be0")
+        image.box(0, 7, 16, 1, "#d5ecff")
+        image.box(0, 6, 5, 1, "#d5ecff")
+        image.box(8, 6, 5, 1, "#d5ecff")
+        image.box(3, 11, 4, 1, "#70bdf7")
+        image.box(11, 13, 3, 1, "#70bdf7")
     picture_of(image)
 
 plank(): Picture =
-    image := new_image(16, 5, "#d9a066")
-    image.box(0, 4, 16, 1, "#663931")
-    image.dot(15, 2, "#663931")
+    image := new_image(16, 7, "#d99a5b")
+    image.box(0, 0, 16, 1, "#3b2137")
+    image.box(0, 1, 16, 1, "#f6c98a")
+    image.box(0, 5, 16, 1, "#a5663c")
+    image.box(0, 6, 16, 1, "#3b2137")
+    image.box(15, 1, 1, 5, "#a5663c")
+    image.dot(3, 3, "#7d4a35")
+    image.dot(11, 3, "#7d4a35")
+    picture_of(image)
+
+tree(): Picture =
+    image := new_image(48, 60)
+    image.box(20, 36, 9, 24, "#3b2137")
+    image.box(21, 36, 7, 23, "#8a5a3b")
+    image.box(21, 36, 2, 23, "#b57a50")
+    leaves := [(24, 16, 14), (14, 26, 11), (34, 26, 11), (24, 30, 13)]
+    for (x, y, size) in leaves: image.circle(x, y, size + 1, "#3b2137")
+    for (x, y, size) in leaves: image.circle(x, y, size, "#3f9a4c")
+    for (x, y, size) in leaves: image.circle(x - 2, y - 2, size - 3, "#63bf45")
+    for (x, y, size) in leaves: image.circle(x - 4, y - 5, size // 3, "#a5e65f")
+    picture_of(image)
+
+cloud(): Picture =
+    image := new_image(56, 22)
+    for (x, y, size) in [(14, 14, 7), (26, 10, 9), (40, 13, 8)]: image.circle(x, y, size, "#ffffff")
+    image.box(8, 14, 40, 7, "#ffffff")
+    image.box(10, 19, 36, 2, "#d5ecff")
+    picture_of(image)
+
+# The sky gets lighter towards the ground
+sky(width: int, height: int): Picture =
+    image := new_image(width, height)
+    colors := ["#4aa3f0", "#5cb0f4", "#70bdf7", "#86caf9", "#9dd7fb", "#b5e3fb", "#cdeefa", "#e2f5f3"]
+    for y in 0..<height: image.box(0, y, width, 1, colors[min(7, y * 8 // (height - 20))])
+    image.circle(262, 34, 17, "#fff0a8")
+    image.circle(262, 34, 13, "#fffbe0")
+    picture_of(image)
+
+# Hills that go on without a seam when they are drawn beside each other
+hills(width: int, height: int, waves: [(int, float)], color: text, edge: text): Picture =
+    image := new_image(width, height)
+    for x in 0..<width:
+        top := height / 2
+        for (count, size) in waves: top += sin(2 * PI * count * x / width) * size
+        image.box(x, round(top), 1, height - round(top), color)
+        image.box(x, round(top), 1, 2, edge)
     picture_of(image)
 
 model Game:
@@ -123,88 +261,197 @@ model Game:
     hero: Sprite
     coins: [Sprite]
     slimes: [Sprite]
-    flags: [Sprite]
+    flag: Sprite
+    plants: [Sprite]
+    all_coins: int
+    safe_x: float               # where the fox last stood safely: it comes back there after a fall
+    safe_y: float
     camera: Camera
+    sparks: Particles
+    notes: [(float, float)]     # sounds that come: in how many seconds, and how high
+    is_silent = false
     lives = 3
-    points = 0
     is_won = false
+    has_moved = false
+    time: float = 0
+    since_end: float = 0
+    blinks: float = 0           # how long nothing can hurt the fox
+    thrown: float = 0           # how long it flies back from a slime
+    gone: float = 0             # how long it stays away after a fall
     since_jump: float = 1       # seconds since jump was pressed, and since the ground was left
     since_ground: float = 1
     is_jumping = false
 
+    sing(pitches: [float], apart: float) =
+        for i, pitch in pitches: notes.add((i * apart, pitch))
+
     # What happens in one picture of the game. walk is from -1 to 1. A jump counts a little too early or too late, and
     # letting go makes it lower.
     step(walk: float, jumps: bool, holds_jump: bool, seconds: float) =
-        if lives == 0 or is_won: return
-        hero.speed_x = walk * 95
-        if walk != 0: hero.faces_left = walk < 0
+        time += seconds
+        sparks.move(seconds, 260)
+        for (left, pitch) in notes:
+            if left <= 0 and not is_silent: ignored := play_tone(pitch, 0.09, volume = 0.12, wave = "square")
+        notes = notes.where(it[0] > 0).map((it[0] - seconds, it[1]))
+        flag.move(seconds)
+        for coin in coins: coin.move(seconds)
+        if is_won or lives == 0:
+            since_end += seconds
+            if lives == 0:                          # it falls out of the picture
+                hero.speed_y += 780 * seconds
+                hero.speed_x = 0
+                hero.move(seconds)
+            else:
+                hero.speed_x, hero.speed_y = 0.0, min(400.0, hero.speed_y + 780 * seconds)
+                hero.move_in(level, seconds)
+                hero.play("normal")
+            return
+        if gone > 0:
+            gone -= seconds
+            if gone <= 0:
+                hero.x, hero.y, hero.speed_x, hero.speed_y = safe_x, safe_y, 0.0, 0.0
+                blinks = 2
+            return
+
+        blinks = max(0.0, blinks - seconds)
+        thrown = max(0.0, thrown - seconds)
+        if walk != 0 or jumps: has_moved = true
+        if thrown == 0:                             # it needs a moment to get fast, and to stop
+            wanted, change := walk * 105, (if hero.is_on_ground: 1000 else: 700) * seconds
+            hero.speed_x = if hero.speed_x < wanted: min(wanted, hero.speed_x + change) else: max(wanted, hero.speed_x - change)
+            if walk != 0: hero.faces_left = walk < 0
         since_jump = if jumps: 0.0 else: since_jump + seconds
         since_ground = if hero.is_on_ground: 0.0 else: since_ground + seconds
-        if since_jump < 0.12 and since_ground < 0.09:
-            hero.speed_y = -270.0
+        if since_jump < 0.12 and since_ground < 0.09 and thrown == 0:
+            hero.speed_y = -275.0
             since_jump, since_ground, is_jumping = 1.0, 1.0, true
+            sparks.burst(hero.x + 6, hero.y + 13, 5, "#fff4e0", 30, 0.3)
+            self.sing([330.0, 440.0], 0.05)
         if hero.speed_y >= 0: is_jumping = false
         if is_jumping and not holds_jump and hero.speed_y < -110: hero.speed_y = -110.0
         hero.speed_y = min(400.0, hero.speed_y + 780 * seconds)
         was_falling := hero.speed_y > 0
+        was_in_air := not hero.is_on_ground
         hero.move_in(level, seconds)
-        hero.play(if walk != 0 or not hero.is_on_ground: "run" else: "normal")
+        if was_in_air and hero.is_on_ground: sparks.burst(hero.x + 6, hero.y + 13, 4, "#fff4e0", 25, 0.25)
+        hero.play(if not hero.is_on_ground: "jump" else: if walk != 0: "run" else: "normal")
 
-        for coin in coins: coin.move(seconds)
-        points += coins.count(it.touches(hero))
+        for coin in coins.where(it.touches(hero)):
+            sparks.burst(coin.x + 4, coin.y + 4, 8, "#ffd84a", 60, 0.4)
+            self.sing([988.0, 1319.0], 0.07)
         coins = coins.where(not it.touches(hero))
+        self.move_slimes(was_falling, seconds)
 
-        for slime in slimes.where(it.playing != "flat"):
+        feet := hero.y + hero.height
+        if hero.is_on_ground and "#" == level.at(hero.x - 8, feet) and "#" == level.at(hero.x + 20, feet): safe_x, safe_y = hero.x, hero.y
+        if lives > 0 and hero.y > level.height - 16:  # into the water
+            sparks.burst(hero.x + 6, level.height - 22, 25, "#d5ecff", 110, 0.6, 2)
+            self.lose()
+            gone = 0.6
+        if flag.touches(hero):
+            is_won = true
+            self.sing([523.0, 659.0, 784.0, 1047.0, 784.0, 1047.0], 0.12)
+            for color in ["#ffd84a", "#e5484d", "#7ad04b", "white"]: sparks.burst(flag.x + 8, flag.y, 25, color, 130, 1.4, 2)
+
+    move_slimes(was_falling: bool, seconds: float) =
+        for slime in slimes:
+            if slime.playing == "flat":
+                slime.move(0)
+                slime.time += seconds
+                continue
             going := if slime.faces_left: -1 else: 1
             ahead := if slime.faces_left: slime.x - 1 else: slime.x + slime.width
             slime.speed_x = going * 25
             slime.speed_y += 780 * seconds
             slime.move_in(level, seconds)
-            if slime.is_at_wall or slime.is_on_ground and level.at(ahead, slime.y + slime.height) != "#": slime.faces_left = not slime.faces_left
-            if slime.touches(hero):
-                if was_falling and hero.y + hero.height < slime.y + slime.height:
-                    slime.play("flat")
-                    hero.speed_y = -180.0
-                    points += 2
-                else: self.lose()
-        for slime in slimes.where(it.playing == "flat"): slime.move(0)
-        if hero.y > level.height: self.lose()
-        if flags.any(it.touches(hero)): is_won = true
+            if slime.is_at_wall or level.at(ahead, slime.y) == "x" or slime.is_on_ground and level.at(ahead, slime.y + slime.height) != "#": slime.faces_left = not slime.faces_left
+            if not slime.touches(hero) or lives == 0: continue
+            if was_falling and not hero.is_on_ground:
+                slime.play("flat")
+                hero.speed_y = -190.0
+                sparks.burst(slime.x + 7, slime.y + 6, 14, "#7ad04b", 80, 0.5, 2)
+                self.sing([220.0, 165.0], 0.05)
+            else if blinks == 0:                    # it flies back a little, and stays where it was
+                hero.speed_x = if hero.x < slime.x: -130.0 else: 130.0
+                hero.speed_y = -150.0
+                thrown, blinks, is_jumping = 0.3, 1.6, false
+                self.lose()
+        slimes = slimes.where(it.playing != "flat" or it.time < 0.6)
 
     lose() =
         lives -= 1
-        hero.x, hero.y, hero.speed_y = 32.0, 100.0, 0.0
+        self.sing([294.0, 220.0, 147.0], 0.08)
+        sparks.burst(hero.x + 6, min(hero.y + 6, level.height - 10), 12, "#e5484d", 90, 0.5, 2)
+        if lives == 0: hero.speed_y = -230.0
 
-    draw(window: Window) =
-        camera.follow(hero, level, window)
-        window.clear("#639bff")
-        for i in 0..8:                              # hills, which move slower than the rest
-            window.circle(i * 90 - camera.x / 3, 190, 60, "#7fb2ff")
+    draw(window: Window, art: Art) =
+        if lives > 0 and gone <= 0: camera.follow(hero, level, window)
+        art.sky.draw(window, 0, 0)
+        for i in 0..4: art.cloud.draw(window, (i * 97 + 1000 * 485 - round(time * 4 + camera.x * 0.1)) % 485 - 60, 14 + i * 37 % 60)
+        for (hill, speed, y) in [(art.far_hills, 0.2, 74), (art.near_hills, 0.45, 100)]:
+            left := round(camera.x * speed) % hill.width
+            hill.draw(window, -left, y)
+            if left > hill.width - window.width: hill.draw(window, hill.width - left, y)
+        for plant in plants: draw_near(plant, window, camera)
         level.draw(window, camera)
-        for sprite in flags + coins + slimes: sprite.draw(window, camera)
-        if lives > 0: hero.draw(window, camera)
-        window.write(5, 5, "points {points}   lives {lives}", "#1a1c2c")
-        window.write(4, 4, "points {points}   lives {lives}")
+        for sprite in coins + slimes: draw_near(sprite, window, camera)
+        flag.draw(window, camera)
+        if gone <= 0 and (thrown > 0 or floor(blinks * 12) % 2 == 0): hero.draw(window, camera)
+        sparks.draw(window, camera)
+        for i in 0..2: (if i < lives: art.heart else: art.lost_heart).draw(window, 6 + i * 10, 6)
+        art.coin.draw(window, 270, 6)
+        write_shaded(window, "{all_coins - coins.length}/{all_coins}", 281, 6)
+        if not has_moved:
+            write_centered(window, "Fox run", 40, "#ffd84a", 3)
+            write_centered(window, "Jump on the slimes,", 72)
+            write_centered(window, "and bring the fox to the flag", 84)
         if is_won or lives == 0:
-            window.box(50, 60, 220, 44, "#1a1c2c")
-            window.write(if is_won: 96 else: 88, 68, if is_won: "You won!" else: "Game over", "yellow", 2)
-            window.write(84, 90, "Press enter to play")
+            window.box(38, 42, 244, 62, "#3b2137")
+            window.box(40, 44, 240, 58, if is_won: "#3f9a4c" else: "#c9572b")
+            write_centered(window, if is_won: "You did it!" else: "Game over", 51, "#ffd84a", 2)
+            write_centered(window, "{all_coins - coins.length} of {all_coins} coins", 73)
+            if since_end > 0.8: write_centered(window, "Jump to play again", 87)
+
+# Only what can be seen
+draw_near(sprite: Sprite, window: Window, camera: Camera) =
+    if sprite.x + 60 > camera.x and sprite.x - 60 < camera.x + window.width: sprite.draw(window, camera)
+
+write_shaded(window: Window, words: text, x: float, y: float, color = "white", size = 1) =
+    for (right, below) in [(-1, 0), (1, 0), (0, -1), (0, 1), (1, 1)]: window.write(x + right * size, y + below * size, words, "#3b2137", size)
+    window.write(x, y, words, color, size)
+
+write_centered(window: Window, words: text, y: float, color = "white", size = 1) =
+    write_shaded(window, words, (window.width - words.length * 8 * size) / 2, y, color, size)
+
+model Art(sky: Picture, cloud: Picture, far_hills: Picture, near_hills: Picture, heart: Picture, lost_heart: Picture, coin: Picture)
 
 start(): Game =
-    level := new_level(WORLD, {"#" = earth(true), "e" = earth(false), "-" = plank()}, solid = "#e", platforms = "-")
+    level := new_level(WORLD, {"#" = earth(true), "e" = earth(false), "-" = plank(), "~" = water(true), "w" = water(false)}, solid = "#e", platforms = "-")
     for row in 1..<level.rows.length:               # earth that has earth above it
         for column in 0..<level.rows[row].length:
             if level.rows[row][column] == "#" and level.rows[row - 1][column] in "#e": level.rows[row][column] = "e"
     x, y := level.take("p")[0]
-    hero := new_sprite([STANDING], x, y)
-    hero.add_animation("run", [RUNNING, STANDING], 10)
-    slimes := level.take("s").map(place => new_sprite([SLIME], place[0], place[1] + 10))
-    for slime in slimes: slime.add_animation("flat", [FLAT_SLIME], loops = false)
-    coins := level.take("o").map(place => new_sprite([COIN, THIN_COIN], place[0] + 5, place[1] + 5, 4))
-    flags := level.take("F").map(place => new_sprite([FLAG], place[0], place[1]))
-    Game(level, hero, coins, slimes, flags, Camera())
+    hero := new_sprite([pixel_art(FOX + STANDING.trim(), PAINT)], x, y + 2)
+    hero.width, hero.height = 12, 14
+    frames := [WIDE_STEP, STANDING, SHORT_STEP, STANDING].map(pixel_art(FOX + it.trim(), PAINT))
+    hero.add_animation("run", frames, 12)
+    hero.add_animation("jump", [frames[0]])
+    slimes := level.take("s").map(place => new_sprite([pixel_art(SLIME, PAINT), pixel_art(LOW_SLIME, PAINT)], place[0], place[1] + 6, 3))
+    for slime in slimes:
+        slime.width = 14
+        slime.add_animation("flat", [pixel_art(FLAT_SLIME, PAINT)], loops = false)
+    turning := [COIN, TURNING_COIN, THIN_COIN, TURNING_COIN].map(pixel_art(it, PAINT))
+    coins := level.take("o").map(place => new_sprite(turning, place[0] + 4, place[1] + 4, 7))
+    for i, coin in coins: coin.time = i * 0.15
+    flag_x, flag_y := level.take("F")[0]
+    flag := new_sprite([pixel_art(FLAG, PAINT)], flag_x, flag_y - 12)
+    plants: [Sprite] = []
+    for (letter, picture) in [("t", tree()), ("b", pixel_art(BUSH, PAINT)), ("f", pixel_art(FLOWER, PAINT))]:
+        for (left, top) in level.take(letter): plants.add(new_sprite([picture], left, top + 16 - picture.height))
+    Game(level, hero, coins, slimes, flag, plants, coins.length, hero.x, hero.y, Camera(), Particles(), [])
 
-window := open_window("Coins and slimes", 320, 192, scale = 3)
+window := open_window("Fox run", 320, 180, scale = 3)
+art := Art(sky(320, 180), cloud(), hills(480, 110, [(2, 14.0), (5, 8.0), (11, 3.0)], "#8fc4e8", "#a9d6f2"), hills(640, 90, [(3, 10.0), (7, 5.0), (16, 2.0)], "#6fbf8f", "#8fd6a0"), pixel_art(HEART, PAINT), pixel_art(LOST_HEART, PAINT), pixel_art(COIN, PAINT))
 game := start()
 while window.next() and not window.is_held("escape"):
     walk := window.stick_x()
@@ -213,5 +460,5 @@ while window.next() and not window.is_held("escape"):
     jumps := window.was_pressed("up") or window.was_pressed("space") or window.was_pressed("pad_a")
     holds_jump := window.is_held("up") or window.is_held("space") or window.is_held("pad_a")
     game.step(walk, jumps, holds_jump, min(window.seconds(), 0.05))
-    if window.was_pressed("enter") and (game.is_won or game.lives == 0): game = start()
-    game.draw(window)
+    if jumps and game.since_end > 0.8: game = start()
+    game.draw(window, art)
