@@ -1,0 +1,13 @@
+# How long looking for a number in a list takes, by its length
+total := 0
+for size in [4, 8, 16, 64, 120, 1000]:
+    for far in [1, 10000000000]:
+        list := (0..<size).map(it * 7 * far)
+        many := 6000000 // (size + 20)
+        best := 1e9
+        for round in 1..4:
+            start := seconds()
+            for i in 0..<many: total += list.find(i % size * 7 * far)
+            best = min(best, seconds() - start)
+        print("{size:>5} {if far == 1: "small" else: "large"}: {best * 1000000000 / many:.1f} ns")
+print(total)

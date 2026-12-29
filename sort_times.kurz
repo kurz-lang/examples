@@ -1,0 +1,20 @@
+# Sort times by length: numbers, pairs, and records by a number
+seed := 99
+next(limit) =
+    seed = seed * 16807 % 2147483647
+    seed % limit
+total := 0
+for size in [20, 50, 100, 200, 300, 400, 600, 1000, 2000, 5000]:
+    many := 400000 // size
+    plain := (1..many).map(_ => (1..size).map(_ => next(1000000000)))
+    pairs := (1..many).map(_ => (1..size).map(_ => (next(86400), next(90))))
+    a, b, c := 1e9, 1e9, 1e9
+    for round in 1..3:
+        start := seconds()
+        for list in plain: total += list.sort()[0]
+        one := seconds()
+        for list in pairs: total += list.sort()[0][0]
+        two := seconds()
+        for list in pairs: total += list.sort(it[1])[0][0]
+        a, b, c = min(a, one - start), min(b, two - one), min(c, seconds() - two)
+    print("{size:>5}: numbers {a * 2500:>6.1f}  pairs {b * 2500:>6.1f}  by a key {c * 2500:>6.1f} ns each")
