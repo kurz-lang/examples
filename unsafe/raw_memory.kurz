@@ -66,6 +66,8 @@ unsafe:
     print(flags[0], flags[1])
     pp := reserve(2, pointer int16)
     print(pp[0] == nothing, if pp[1]: "x" else: "null")
+    free(flags)
+    free(pp)
     x := pointer(int(ip) + 16, int)
     print(x[0])
     total = [1, 2, 3].map(ip[it - 1]).sum()

@@ -1,0 +1,14 @@
+unsafe:
+    n := 5000000
+    start := seconds()
+    p := reserve(n, uint8)
+    count := 0
+    for i in 2..<n:
+        if p[i] == 0:
+            count++
+            j := i * 2
+            while j < n:
+                p[j] = 1
+                j += i
+    free(p)
+    print(count, "{(seconds() - start) * 1000:.0f} ms")

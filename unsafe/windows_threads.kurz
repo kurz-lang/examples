@@ -10,3 +10,4 @@ unsafe:
     threads := (1..4).map(CreateThread(0, 0, pointer(worker), n, 0, 0))
     for t in threads: ignored := WaitForSingleObject(t, 10000)
     print(n[0], GetTickCount64() > 0)
+    free(n)
