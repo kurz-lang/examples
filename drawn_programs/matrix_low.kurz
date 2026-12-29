@@ -1,0 +1,26 @@
+# Multiplies two matrices of 400 x 400 small decimals, 8 at a time.
+N :: 400
+
+unsafe:
+    made(factor) =
+        m := reserve(N * N, float32)
+        for i in 0..<N * N: m[i] = float((i // N * factor + i % N * 7) % 10) / 4
+        m
+
+    times(a, b) =
+        result := reserve(N * N, float32)
+        for i in 0..<N:
+            line := result + i * N
+            for k in 0..<N:
+                x := vector_of(a[i * N + k], 8, float32)
+                other := b + k * N
+                for j in 0..<N by 8: vector_write(line + j, vector_read(line + j, 8) + x * vector_read(other + j, 8))
+        result
+
+    a := made(3)
+    b := made(5)
+    ab := times(a, b)
+    c := times(ab, b)
+    print("{c[0]:.1f} {c[17 * N + 331]:.1f} {c[N * N - 1]:.1f}")
+    print("sum {(0..<N * N).sum(float(c[it])):.1f}")
+    for m in [a, b, ab, c]: free(m)

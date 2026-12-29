@@ -1,0 +1,64 @@
+# 250 half transparent balls of 32 x 32 fly over a picture of 320 x 240, for 80 pictures.
+WIDTH, HEIGHT, SIZE :: 320, 240, 32
+
+unsafe:
+    model Sprite:
+        x: int32
+        y: int32
+        dx: int32
+        dy: int32
+        look: pointer uint32
+
+    seed := 77
+    next(limit) =
+        seed = seed * 16807 % 2147483647
+        seed % limit
+
+    # Each point holds how solid it is (0 to 255) in front of its color
+    looks := reserve(6 * SIZE * SIZE, uint32)
+    for look in 0..5:
+        color := next(0x1000000)
+        for i in 0..<SIZE * SIZE:
+            far := (i % SIZE - 16) * (i % SIZE - 16) + (i // SIZE - 16) * (i // SIZE - 16)
+            looks[look * SIZE * SIZE + i] = if far < 256: 255 - far * 3 // 4 << 24 | color else: 0
+    sprites := reserve(250, Sprite)
+    for i in 0..<250:
+        sprite := sprites + i
+        sprite.x = next(WIDTH)
+        sprite.y = next(HEIGHT)
+        sprite.dx = next(7) - 3
+        sprite.dy = next(7) - 3
+        sprite.look = looks + next(6) * SIZE * SIZE
+    screen := reserve(WIDTH * HEIGHT, uint32)
+
+    draw(sprite: pointer Sprite) =
+        left := sprite.x - 16
+        top := sprite.y - 16
+        first := max(0, -left)
+        last := min(SIZE, WIDTH - left)
+        for row in max(0, -top)..<min(SIZE, HEIGHT - top):
+            look := sprite.look + row * SIZE
+            line := screen + (top + row) * WIDTH + left
+            for column in first..<last:
+                color := int(look[column])
+                old := int(line[column])
+                solid := color >> 24
+                red_blue := ((color & 0xFF00FF) * solid + (old & 0xFF00FF) * (256 - solid)) >> 8 & 0xFF00FF
+                green := ((color & 0x00FF00) * solid + (old & 0x00FF00) * (256 - solid)) >> 8 & 0x00FF00
+                if solid > 0: line[column] = red_blue | green
+
+    sum := 0
+    for picture in 1..80:
+        for i in 0..<WIDTH * HEIGHT: screen[i] = i // WIDTH // 2 * 0x000101
+        for i in 0..<250:
+            sprite := sprites + i
+            draw(sprite)
+            sprite.x += sprite.dx
+            sprite.y += sprite.dy
+            if sprite.x < 0 or sprite.x >= WIDTH: sprite.dx = -sprite.dx
+            if sprite.y < 0 or sprite.y >= HEIGHT: sprite.dy = -sprite.dy
+        for i in 0..<WIDTH * HEIGHT by 97: sum = (sum * 31 + screen[i]) % 1000000007
+    print("check", sum)
+    free(looks)
+    free(sprites)
+    free(screen)

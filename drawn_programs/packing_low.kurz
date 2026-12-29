@@ -1,0 +1,86 @@
+# Packs 2 MB with LZ77: a part that was there before becomes its distance and length. Then unpacks it.
+SIZE :: 2000000
+
+unsafe:
+    seed := 11
+    next(limit) =
+        seed = seed * 16807 % 2147483647
+        seed % limit
+
+    made() =
+        words := (1..500).map((1..2 + next(8)).map(97 + next(26)))
+        data := reserve(SIZE + 16, uint8)
+        size := 0
+        while size < SIZE:
+            for letter in words[next(500)]: data[size++] = letter
+            data[size++] = 32
+        data
+
+    place_of(p: pointer uint8) = ((p[0] | p[1] << 8 | p[2] << 16) * 506832829 & 0xFFFFFFFF) >> 17
+
+    # A bit in front of each group of 8 parts tells whether it is a byte, or two bytes of distance and one of length.
+    pack(data, size, out) =
+        last := reserve(32768, int32)    # the position + 1
+        used := 0
+        flags := out
+        parts := 0
+        i := 0
+        while i < size:
+            if parts % 8 == 0:
+                flags = out + used
+                flags[0] = 0
+                used++
+            here := data + i
+            length := 0
+            distance := 0
+            if i + 3 <= size:
+                place := place_of(here)
+                distance = i + 1 - last[place]
+                if last[place] > 0 and distance < 65536:
+                    before := here - distance
+                    most := min(255, size - i)
+                    while length < most and before[length] == here[length]: length++
+                last[place] = i + 1
+            if length >= 4:
+                flags[0] = flags[0] | 1 << parts % 8
+                pointer(out + used, uint16)[0] = distance
+                out[used + 2] = length
+                used += 3
+                i += length
+            else:
+                out[used++] = here[0]
+                i++
+            parts++
+        free(last)
+        used
+
+    unpack(packed, size, out) =
+        used := 0
+        i := 0
+        while i < size:
+            flags := int(packed[i++])
+            for bit in 0..7:
+                if i >= size: break
+                if flags >> bit & 1 == 1:
+                    distance := int(pointer(packed + i, uint16)[0])
+                    for j in used..<used + packed[i + 2]: out[j] = out[j - distance]
+                    used += packed[i + 2]
+                    i += 3
+                else: out[used++] = packed[i++]
+        used
+
+    checksum(data, size) =
+        sum := 0
+        for i in 0..<size: sum = (sum * 31 + data[i]) % 1000000007
+        sum
+
+    data := made()
+    packed := reserve(SIZE * 9 // 8 + 16, uint8)
+    back := reserve(SIZE, uint8)
+    for round in 1..5:
+        size := pack(data, SIZE, packed)
+        check(unpack(packed, size, back) == SIZE)
+        if round == 5: print(SIZE, "bytes became", size, "check", checksum(packed, size), (0..<SIZE).all(back[it] == data[it]))
+    free(data)
+    free(packed)
+    free(back)

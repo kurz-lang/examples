@@ -1,0 +1,46 @@
+# Merges the meetings of each person, and finds times when a whole group is free.
+seed := 99
+next(limit) =
+    seed = seed * 16807 % 2147483647
+    seed % limit
+
+merged(times) =
+    result := []
+    for (start, end) in times.sort():
+        if result and start <= result[-1][1]: result[-1] = (result[-1][0], max(result[-1][1], end))
+        else: result.add((start, end))
+    result
+
+clock(minute) = "{minute // 60:02}:{minute % 60:02}"
+
+DAYS :: 60
+people := []
+for i in 1..3000:
+    times := []
+    for j in 1..200:
+        start := next(DAYS * 1440)
+        times.add((start, start + 15 + next(6) * 15))
+    people.add(merged(times))
+print("busy minutes", people.sum(person => person.sum(it[1] - it[0])))
+
+slots := 0
+minutes := 0
+for first in 0..<people.length by 5:
+    busy := merged(people[first..<first + 5].flat())
+    i := 0
+    for day in 0..<DAYS:
+        free_from := day * 1440 + 540
+        closing := day * 1440 + 1020
+        while i < busy.length and busy[i][1] <= free_from: i++
+        while free_from < closing:
+            until := if i < busy.length: min(busy[i][0], closing) else: closing
+            if until - free_from >= 30:
+                slots++
+                minutes += until - free_from
+                if first == 0 and day < 4: print("day {day + 1}: {clock(free_from % 1440)}-{clock(until % 1440)}")
+            if i == busy.length or busy[i][0] >= closing: break
+            free_from = max(free_from, busy[i][1])
+            i++
+        # the last meeting can go on until the next day
+        if i > 0: i--
+print("free", slots, "times,", minutes, "minutes")

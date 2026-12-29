@@ -1,0 +1,57 @@
+# Breakout that plays itself: four balls, 160 bricks, and a paddle that follows the lowest ball.
+WIDTH, HEIGHT, COLUMNS, ROWS :: 400, 300, 20, 8
+model Ball(x, y, dx, dy)
+
+seed := 21
+next(limit) =
+    seed = seed * 16807 % 2147483647
+    seed % limit
+
+wall() = (0..<ROWS).map(row => [2 - row // 4] * COLUMNS)
+
+bricks := wall()
+left := ROWS * COLUMNS
+balls := (0..3).map(Ball(100.0 + it * 50, 200.0, it - 1.5, -2.0))
+paddle := 200.0
+score, lost, levels := 0, 0, 1
+
+move(ball) =
+    ball.x += ball.dx
+    ball.y += ball.dy
+    if ball.x < 0 or ball.x >= WIDTH:
+        ball.dx = -ball.dx
+        ball.x += 2 * ball.dx
+    if ball.y < 0:
+        ball.dy = -ball.dy
+        ball.y += 2 * ball.dy
+    if 30 <= ball.y < 110:
+        row := int(ball.y - 30) // 10
+        column := int(ball.x) // 20
+        if bricks[row][column] > 0:
+            bricks[row][column]--
+            ball.dy = -ball.dy
+            if bricks[row][column] == 0:
+                left--
+                score += (ROWS - row) * 10
+    else if ball.y >= HEIGHT - 10:
+        if abs(ball.x - paddle) <= 30:
+            ball.dy = -abs(ball.dy)
+            ball.dx = (ball.x - paddle) / 10 + (next(100) - 50) / 100
+        else:
+            lost++
+            ball.x = 200.0
+            ball.y = 150.0
+            ball.dx = (next(600) - 300) / 100
+            ball.dy = -2.0
+
+for step in 1..1500000:
+    for ball in balls: move(ball)
+    lowest := balls[0]
+    for ball in balls:
+        if ball.y > lowest.y: lowest = ball
+    paddle += max(-3.0, min(3.0, lowest.x - paddle))
+    if left == 0:
+        bricks = wall()
+        left = ROWS * COLUMNS
+        levels++
+print("score", score, "lost", lost, "levels", levels, "left", left, "paddle {paddle:.3f}")

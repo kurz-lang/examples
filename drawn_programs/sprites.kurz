@@ -1,0 +1,46 @@
+# 250 half transparent balls of 32 x 32 fly over a picture of 320 x 240, for 80 pictures.
+WIDTH, HEIGHT, SIZE :: 320, 240, 32
+model Sprite(x, y, dx, dy, look)
+
+seed := 77
+next(limit) =
+    seed = seed * 16807 % 2147483647
+    seed % limit
+
+# Each point holds how solid it is (0 to 255) in front of its color
+point(i, color) =
+    far := (i % SIZE - 16) * (i % SIZE - 16) + (i // SIZE - 16) * (i // SIZE - 16)
+    if far < 256: 255 - far * 3 // 4 << 24 | color else: 0
+
+made(color) = (0..<SIZE * SIZE).map(point(it, color))
+
+looks := (1..6).map(made(next(0x1000000)))
+sprites := (1..250).map(Sprite(next(WIDTH), next(HEIGHT), next(7) - 3, next(7) - 3, next(6)))
+screen := [0] * (WIDTH * HEIGHT)
+
+draw(sprite) =
+    look := looks[sprite.look]
+    left := sprite.x - 16
+    top := sprite.y - 16
+    for row in max(0, -top)..<min(SIZE, HEIGHT - top):
+        for column in max(0, -left)..<min(SIZE, WIDTH - left):
+            color := look[row * SIZE + column]
+            solid := color >> 24
+            if solid > 0:
+                place := (top + row) * WIDTH + left + column
+                old := screen[place]
+                red_blue := ((color & 0xFF00FF) * solid + (old & 0xFF00FF) * (256 - solid)) >> 8 & 0xFF00FF
+                green := ((color & 0x00FF00) * solid + (old & 0x00FF00) * (256 - solid)) >> 8 & 0x00FF00
+                screen[place] = red_blue | green
+
+sum := 0
+for picture in 1..80:
+    for i in 0..<screen.length: screen[i] = i // WIDTH // 2 * 0x000101
+    for sprite in sprites:
+        draw(sprite)
+        sprite.x += sprite.dx
+        sprite.y += sprite.dy
+        if sprite.x < 0 or sprite.x >= WIDTH: sprite.dx = -sprite.dx
+        if sprite.y < 0 or sprite.y >= HEIGHT: sprite.dy = -sprite.dy
+    for i in 0..<screen.length by 97: sum = (sum * 31 + screen[i]) % 1000000007
+print("check", sum)

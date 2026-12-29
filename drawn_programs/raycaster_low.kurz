@@ -1,0 +1,77 @@
+# A walk through a maze in 3D: 300 pictures of 320 x 200, drawn into memory.
+WIDTH, HEIGHT, SIZE :: 320, 200, 16
+
+unsafe:
+    seed := 3
+    next(limit) =
+        seed = seed * 16807 % 2147483647
+        seed % limit
+
+    textures := reserve(4 * 4096, uint32)
+    for kind in 0..3:
+        for i in 0..<4096: textures[kind * 4096 + i] = (i % 64 ^ i // 64) * 4 * (0x010000 >> kind * 8 | 0x000100) | kind * 24
+    maze := reserve(SIZE * SIZE, uint8)
+    for i in 0..<SIZE * SIZE:
+        edge := i % SIZE in [0, SIZE - 1] or i // SIZE in [0, SIZE - 1]
+        maze[i] = if edge: 1 else if next(100) < 20: 1 + next(4) else: 0
+    for row in 7..9: for column in 7..9: maze[row * SIZE + column] = 0
+
+    screen := reserve(WIDTH * HEIGHT, uint32)
+
+    draw(column, x, y, dx, dy) =
+        side := 1.32 * (column - WIDTH / 2) / WIDTH
+        rx := dx - dy * side
+        ry := dy + dx * side
+        step_x := if rx == 0: 1e30 else: abs(1 / rx)
+        step_y := if ry == 0: 1e30 else: abs(1 / ry)
+        map_x := int(x)
+        map_y := int(y)
+        to_x := if rx < 0: (x - map_x) * step_x else: (map_x + 1 - x) * step_x
+        to_y := if ry < 0: (y - map_y) * step_y else: (map_y + 1 - y) * step_y
+        way_x := if rx < 0: -1 else: 1
+        way_y := if ry < 0: -1 else: 1
+        far := 0.0
+        dark := false
+        kind := 0
+        while kind == 0:
+            dark = to_y < to_x
+            if dark:
+                far = to_y
+                to_y += step_y
+                map_y += way_y
+            else:
+                far = to_x
+                to_x += step_x
+                map_x += way_x
+            kind = maze[map_y * SIZE + map_x]
+        place := if dark: x + far * rx else: y + far * ry
+        texture := textures + (kind - 1) * 4096 + int((place - int(place)) * 64)
+        height := int(HEIGHT / max(far, 0.01)) // 2 * 2
+        top := max(0, (HEIGHT - height) // 2)
+        bottom := min(HEIGHT, (HEIGHT + height) // 2)
+        pixel := screen + column
+        for row in 0..<top: pixel[row * WIDTH] = 0x303840
+        for row in top..<bottom:
+            color := int(texture[(2 * row - HEIGHT + height) * 64 // (2 * height) * 64])
+            pixel[row * WIDTH] = if dark: color >> 1 & 0x7F7F7F else: color
+        for row in bottom..<HEIGHT: pixel[row * WIDTH] = 0x605040
+
+    x, y, dx, dy := 8.5, 8.5, 1.0, 0.0
+    sum := 0
+    for picture in 1..300:
+        for column in 0..<WIDTH: draw(column, x, y, dx, dy)
+        for i in 0..<WIDTH * HEIGHT by 97: sum = (sum * 31 + screen[i]) % 1000000007
+        open := maze[int(y + dy * 0.3) * SIZE + int(x + dx * 0.3)] == 0
+        if open:
+            x += dx * 0.05
+            y += dy * 0.05
+        turn := if open: 0.02 else: 0.1
+        turned_x := dx - dy * turn
+        turned_y := dy + dx * turn
+        length := sqrt(turned_x * turned_x + turned_y * turned_y)
+        dx = turned_x / length
+        dy = turned_y / length
+    print("at {x:.4f} {y:.4f} check {sum}")
+    free(screen)
+    free(maze)
+    free(textures)

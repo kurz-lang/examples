@@ -1,0 +1,18 @@
+# Words with the same letters belong together.
+seed := 7
+next(limit) =
+    seed = seed * 16807 % 2147483647
+    seed % limit
+
+LETTERS :: "aeinorst"
+word() = (1..3 + next(4)).map(LETTERS[next(8)]).join("")
+
+words := (1..200000).map(word()).unique()
+groups := {}
+for each in words: groups[each.characters().sort().join("")].add(each)
+
+found := groups.keys().where(groups[it].length > 1)
+print(words.length, "words,", groups.length, "groups,", found.length, "with more than one word")
+for key in found.sort(-groups[it].length, it)[..<10]:
+    members := groups[key].sort()
+    print(key, members.length, members[..<4].join(" "))

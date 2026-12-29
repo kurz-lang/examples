@@ -1,0 +1,77 @@
+# Packs 2 MB with LZ77: a part that was there before becomes its distance and length. Then unpacks it.
+SIZE :: 2000000
+seed := 11
+next(limit) =
+    seed = seed * 16807 % 2147483647
+    seed % limit
+
+made() =
+    words := (1..500).map((1..2 + next(8)).map(97 + next(26)))
+    data := []
+    while data.length < SIZE:
+        data.add_all(words[next(500)])
+        data.add(32)
+    data[..<SIZE]
+
+place_of(data, i) = ((data[i] | data[i + 1] << 8 | data[i + 2] << 16) * 506832829 & 0xFFFFFFFF) >> 17
+
+# A bit in front of each group of 8 parts tells whether it is a byte, or two bytes of distance and one of length.
+pack(data) =
+    last := [-1] * 32768
+    out := []
+    flags := 0
+    parts := 0
+    i := 0
+    while i < data.length:
+        if parts % 8 == 0:
+            flags = out.length
+            out.add(0)
+        length := 0
+        from := -1
+        if i + 3 <= data.length:
+            place := place_of(data, i)
+            from = last[place]
+            last[place] = i
+            if from >= 0 and i - from < 65536:
+                most := min(255, data.length - i)
+                while length < most and data[from + length] == data[i + length]: length++
+        if length >= 4:
+            out[flags] = out[flags] | 1 << parts % 8
+            distance := i - from
+            out.add(distance & 255)
+            out.add(distance >> 8)
+            out.add(length)
+            i += length
+        else:
+            out.add(data[i])
+            i++
+        parts++
+    out
+
+unpack(packed) =
+    out := []
+    i := 0
+    while i < packed.length:
+        flags := packed[i]
+        i++
+        for bit in 0..7:
+            if i >= packed.length: break
+            if flags >> bit & 1 == 1:
+                from := out.length - (packed[i] | packed[i + 1] << 8)
+                for j in from..<from + packed[i + 2]: out.add(out[j])
+                i += 3
+            else:
+                out.add(packed[i])
+                i++
+    out
+
+checksum(data) =
+    sum := 0
+    for x in data: sum = (sum * 31 + x) % 1000000007
+    sum
+
+data := made()
+for round in 1..5:
+    packed := pack(data)
+    if round == 5: print(data.length, "bytes became", packed.length, "check", checksum(packed), unpack(packed) == data)
+    else: check(unpack(packed).length == SIZE)
