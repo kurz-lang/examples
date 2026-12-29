@@ -1,0 +1,111 @@
+# Pointers in an unsafe: block against C and against normal lists and models
+use "sp_c.c":
+    c_sieve(n: int): int
+    c_blur(n: int, rounds: int): int
+    c_chain(n: int): int
+
+unsafe:
+    model Link:
+        value: int
+        next: pointer Link
+
+    sieve(n) =
+        flags := reserve(n + 1, uint8)
+        count := 0
+        for i in 2..n:
+            if flags[i] == 0:
+                count++
+                j := i * i
+                while j <= n:
+                    flags[j] = 1
+                    j += i
+        free(flags)
+        count
+
+    blur(n, rounds) =
+        a := reserve(n, int32)
+        b := reserve(n, int32)
+        for i in 0..<n: a[i] = i * 7919 % 1000
+        for r in 1..rounds:
+            for i in 1..<n - 1: b[i] = (a[i - 1] + a[i] + a[i + 1]) // 3
+            t := a
+            a = b
+            b = t
+        total := 0
+        for i in 0..<n: total += a[i]
+        free(a)
+        free(b)
+        total
+
+    chain(n) =
+        first: pointer Link = nothing
+        for i in 1..n:
+            new := reserve(1, Link)
+            new.value = i
+            new.next = first
+            first = new
+        total := 0
+        while first:
+            total += first.value
+            after := first.next
+            free(first)
+            first = after
+        total
+
+list_sieve(n) =
+    flags := [0] * (n + 1)
+    count := 0
+    for i in 2..n:
+        if flags[i] == 0:
+            count++
+            j := i * i
+            while j <= n:
+                flags[j] = 1
+                j += i
+    count
+
+list_blur(n, rounds) =
+    a := (0..<n).map(it * 7919 % 1000)
+    b := [0] * n
+    for r in 1..rounds:
+        for i in 1..<n - 1: b[i] = (a[i - 1] + a[i] + a[i + 1]) // 3
+        t := a
+        a = b
+        b = t
+    a.sum
+
+model Knot:
+    value: int
+    next: Knot = nothing
+
+list_chain(n) =
+    first: Knot or nothing = nothing
+    for i in 1..n: first = Knot(i, first)
+    total := 0
+    while first:
+        total += first.value
+        first = first.next
+    total
+
+best(name, work) =
+    least := 1000000.0
+    result := 0
+    for i in 1..5:
+        start := seconds()
+        result = work()
+        least = min(least, seconds() - start)
+    print("{name:<14}{least * 1000:>9.1f} ms  {result}")
+
+N :: 20000000
+print("sieve")
+best("  C", () => c_sieve(N))
+best("  unsafe", () => sieve(N))
+best("  list", () => list_sieve(N))
+print("blur")
+best("  C", () => c_blur(1000000, 100))
+best("  unsafe", () => blur(1000000, 100))
+best("  list", () => list_blur(1000000, 100))
+print("chain")
+best("  C", () => c_chain(1000000))
+best("  unsafe", () => chain(1000000))
+best("  models", () => list_chain(1000000))
