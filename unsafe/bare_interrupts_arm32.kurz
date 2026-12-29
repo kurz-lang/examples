@@ -1,3 +1,4 @@
+# Build it with: kurz build bare_interrupts_arm32.kurz bare-arm32
 # Interrupts on a small 32-bit ARM chip (Cortex-M3), whose table holds the addresses of functions. tests/bare.sh links it, and
 # runs it if there is an emulator (qemu-system-arm). It writes to the serial port of the emulated chip.
 handled := 0

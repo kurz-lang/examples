@@ -27,7 +27,11 @@ jobs:
         run: cd examples/games && ../../kurz install
       - name: Every example compiles
         run: |
-          check() { ./kurz llvm "$1" > /dev/null 2> "$1.log" || { sed "s|^|::error::$1: |" "$1.log"; return 1; }; }
+          # A program that only works without an operating system says in its first lines how to build it: kurz build x.kurz bare-arm64
+          check() {
+            bare=$(head -5 "$1" | grep -oE 'bare-[a-z0-9]+' | head -1)
+            if [[ "$1" == */bare_* && -n "$bare" ]]; then ./kurz build "$1" "$bare" > "$1.log" 2>&1; else ./kurz llvm "$1" > /dev/null 2> "$1.log"; fi || { sed "s|^|::error::$1: |" "$1.log"; return 1; }
+          }
           export -f check
           find examples -name '*.kurz' -print0 | xargs -0 -P 4 -I{} bash -c 'check "$1"' _ {}
       - name: The tour shows what it should

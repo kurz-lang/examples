@@ -1,3 +1,4 @@
+# Build it with: kurz build bare_chip.kurz bare-arm32
 # A program without the runtime, as for a small chip or an operating system. tests/bare.sh builds it for every
 # processor, and on Linux links it with main.c and runs it.
 GREETING :: "Hello from a bare program"

@@ -1,3 +1,4 @@
+# Build it with: kurz build bare_interrupts.kurz bare-arm32
 # A program for a small chip: what the processor calls, and a table of it at a fixed place
 ticks := 0
 

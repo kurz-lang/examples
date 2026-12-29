@@ -1,3 +1,4 @@
+# Build it with: kurz build bare_interrupts_arm64.kurz bare-arm64
 # Interrupts on a 64-bit ARM processor: a table with room for code at each of its 16 places. tests/bare.sh links it, and
 # runs it if there is an emulator (qemu-system-aarch64). It writes to the serial port of the emulated computer.
 handled := 0

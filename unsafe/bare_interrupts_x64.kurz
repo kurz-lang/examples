@@ -1,3 +1,4 @@
+# Build it with: kurz build bare_interrupts_x64.kurz bare-x64
 last := 0
 
 unsafe:
