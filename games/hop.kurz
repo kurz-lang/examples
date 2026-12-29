@@ -1,0 +1,57 @@
+# Hop: a platform game in about 60 lines. The library moves the hero, the enemies, the camera and the hills.
+use game
+
+window := open_window("Hop", 200, 112, scale = 5)
+grass := picture_of(new_image(16, 16, "#3f9a4c"))
+hill := pixel_art("""
+............mmmmmm..............
+........mmmmmmmmmmmmm...........
+.....mmmmmmmmmmmmmmmmmmm........
+..mmmmmmmmmmmmmmmmmmmmmmmmmm....
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+""", {m = "#2b4a6f"})
+level := new_level("""
+                                                
+                                                
+             oo              o                  
+            ----        s   ---         oo      
+      o          ---   ----            ----     
+p   s    #   s         #  s        #  s        F
+#############   ##############  ################
+""", {"#" = grass, "-" = picture_of(new_image(16, 5, "#d99a5b"))}, platforms = "-")
+
+box_at(letter, width, height, color) = level.take(letter).map(place => new_sprite([picture_of(new_image(width, height, color))], place[0] + 8 - width / 2, place[1] + 16 - height))
+hero := box_at("p", 11, 14, "orange")[0]
+flag := box_at("F", 5, 30, "red")[0]
+coins := box_at("o", 6, 6, "yellow")
+slimes := box_at("s", 13, 9, "#7ad04b")
+camera := Camera(speed = 8)
+sparks := Particles()
+start := (hero.x, hero.y)
+
+while window.next() and not window.is_held("escape"):
+    seconds := min(window.seconds(), 0.05)
+    falls := hero.speed_y > 0
+    hero.run_with_keys(window, level)
+    for slime in slimes: slime.patrol(level, 25, seconds)
+    for coin in coins.where(it.touches(hero)): sparks.burst(coin.x, coin.y, 10, "yellow")
+    coins = coins.where(not it.touches(hero))
+    if falls and slimes.any(it.touches(hero)):
+        for slime in slimes.where(it.touches(hero)): sparks.burst(slime.x + 6, slime.y, 25, "#7ad04b", 90, 0.5, 2)
+        slimes = slimes.where(not it.touches(hero))
+        hero.speed_y = -200
+        camera.shake(2, 0.15)
+    else if slimes.any(it.touches(hero)) or hero.y > level.height:
+        hero.x, hero.y = start[0], start[1]
+        camera.shake(4, 0.3)
+    sparks.move(seconds, 200)
+    camera.follow(hero, level, window)
+    window.clear("#101830")
+    hill.draw_behind(window, camera, 0.2, 88 - camera.y)
+    level.draw(window, camera)
+    for sprite in coins + slimes: sprite.draw(window, camera)
+    flag.draw(window, camera)
+    hero.draw(window, camera)
+    sparks.draw(window, camera)
+    if hero.touches(flag): write_middle(window, "You did it!", 0, 200, 40, "yellow", 2)

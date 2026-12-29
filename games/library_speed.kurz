@@ -1,0 +1,42 @@
+# How long the parts of the library game take for one picture of a busy game, in milliseconds
+use game
+
+test_window()
+window := open_window("speed", 480, 270)
+timed(name, work) =
+    times: [float] = []
+    for i in 0..<60:
+        start := seconds()
+        work()
+        times.add((seconds() - start) * 1000)
+    print("{name:<44}{times.sort()[30]:>8.3f}")
+
+block := picture_of(new_image(16, 16, "green"))
+rows := [" " * 200] * 40 + ["#" * 200] * 20
+level := new_level(rows.join("\n"), {"#" = block})
+camera := Camera(x = 800.0, y = 500.0)
+picture := picture_of(new_image(12, 12, "orange"))
+sprites := (0..<1000).map(new_sprite([picture], random(0, 3100), random(500, 620)))
+shots := (0..<300).map(new_sprite([picture], random(0, 3100), random(500, 620)))
+sparks := Particles()
+walk_all() =
+    for s in sprites: s.patrol(level, 30, 0.016)
+draw_all() =
+    for s in sprites: s.draw(window, camera)
+way := level.path(0, 0, 3190, 600)
+hits := [0]
+find_hits() =
+    hits[0] += sprites.count(s => shots.any(it.touches(s)))
+print("milliseconds for one picture")
+timed("level.draw, 30 x 17 blocks", () => level.draw(window, camera))
+timed("1000 sprites: patrol", () => walk_all())
+timed("1000 sprites: draw, most outside the window", () => draw_all())
+timed("1000 sprites against 300 shots: touches", () => find_hits())
+timed("level.path over 200 columns, {way.length} steps", () => level.path(0, 0, 3190, 600).length)
+timed("2000 sparks: burst", () => sparks.burst(900, 600, 2000, "red", 80, 100))
+timed("2000 sparks: move and draw", () => spark_step())
+spark_step() =
+    sparks.move(0.016, 100)
+    sparks.draw(window, camera)
+timed("at_angle for a new picture of 32 x 32", () => picture_of(new_image(32, 32, "red")).at_angle(45).width)
+print("{hits[0] // 60} of 1000 sprites were touched")
