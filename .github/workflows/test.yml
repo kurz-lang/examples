@@ -18,7 +18,7 @@ jobs:
         with:
           path: examples
       - name: Set up
-        run: ./setup.sh
+        run: ./setup.sh && ./setup.sh clang
       - name: Get the packages of the team board
         run: |
           cd examples/team_board
