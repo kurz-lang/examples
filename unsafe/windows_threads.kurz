@@ -1,0 +1,12 @@
+unsafe:
+    use system:
+        GetTickCount64(): int
+        CreateThread(safety: int, stack_size: int, work: pointer worker, given: pointer int, flags: uint32, id: int): int
+        WaitForSingleObject(handle: int, milliseconds: uint32): uint32
+    worker(shared: pointer int): uint32 =
+        for i in 1..100000: ignored := atomic_add(shared, 1)
+        0
+    n := reserve(1)
+    threads := (1..4).map(CreateThread(0, 0, pointer(worker), n, 0, 0))
+    for t in threads: ignored := WaitForSingleObject(t, 10000)
+    print(n[0], GetTickCount64() > 0)

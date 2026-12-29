@@ -1,0 +1,5 @@
+unsafe:
+    use system:
+        link "-luser32"
+        GetSystemMetrics(which: int32): int32
+    print(GetSystemMetrics(0) > 100)

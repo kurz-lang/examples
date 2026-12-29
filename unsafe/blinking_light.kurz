@@ -1,0 +1,10 @@
+LIGHT :: 0x40021018
+
+unsafe:
+    kurz_stopped(line: int32) =
+        while true: volatile_read(pointer(LIGHT, uint32))
+
+    start() =
+        while true:
+            volatile_write(pointer(LIGHT, uint32), 1)
+            volatile_write(pointer(LIGHT, uint32), 0)

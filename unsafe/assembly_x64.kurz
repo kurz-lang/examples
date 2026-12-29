@@ -1,0 +1,5 @@
+unsafe:
+    swapped(x) = assembly("bswap $0", "=r,0", x)
+    added(x, y) = assembly("leaq ($1,$2), $0", "=r,r,r", x, y)
+    print(swapped(1), added(2, 3))
+    assembly("nop", "")
