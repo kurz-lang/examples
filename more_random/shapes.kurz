@@ -1,0 +1,25 @@
+# Shapes of different kinds, measured with match
+model Shape:
+    Circle(r: float)
+    Box(w: float, h: float)
+    Triangle(a: float, b: float, c: float)
+area(s: Shape): float =
+    match s:
+        Circle(r): PI * r * r
+        Box(w, h): w * h
+        Triangle(a, b, c):
+            p := (a + b + c) / 2
+            sqrt(p * (p - a) * (p - b) * (p - c))
+seed := 19
+next(limit: int): int =
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    seed // 65536 % limit
+shapes: [Shape] = []
+for i in 0..<200000:
+    k := next(3)
+    if k == 0: shapes.add(Circle(next(100) / 10))
+    else if k == 1: shapes.add(Box(next(100) / 10, next(100) / 7))
+    else: shapes.add(Triangle(5.0 + next(10) / 10, 5.0 + next(10) / 10, 5.0 + next(10) / 10))
+total := 0.0
+for round in 1..30: for s in shapes: total += area(s)
+print("{total:.2f}")

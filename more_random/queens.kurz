@@ -1,0 +1,11 @@
+# Queens on a board, counted by trying, with three lists of what is taken
+place(row: int, n: int, columns: [bool], down: [bool], up: [bool]): int =
+    if row == n: return 1
+    ways := 0
+    for x in 0..<n:
+        if columns[x] or down[row + x] or up[row - x + n]: continue
+        columns[x], down[row + x], up[row - x + n] = true, true, true
+        ways += place(row + 1, n, columns, down, up)
+        columns[x], down[row + x], up[row - x + n] = false, false, false
+    ways
+print(place(0, 11, [false] * 11, [false] * 22, [false] * 23))

@@ -1,0 +1,16 @@
+# Walks through the letters of short and long texts
+words := (0..<200000).map(i => "abcdefghij"[i % 7..i % 7 + i % 4])
+hashes := 0
+for word in words:
+    h := 7
+    for c in word: h = (h * 31 + c.code()) % 1000003
+    hashes += h
+article := words.join(" ")
+spaces, digits := 0, 0
+for round in 1..5:
+    for c in article:
+        if c == " ": spaces += 1
+        else if c.is_digit(): digits += 1
+caesar := ""
+for c in article: caesar += if c == " ": " " else: "bcdefghijka"[c.code() - 97]
+print(hashes, spaces, digits, caesar.length, caesar[0..<20])

@@ -1,0 +1,17 @@
+# Blurs a picture and finds its edges, with one list for all dots
+width, height := 900, 700
+dots := (0..<width * height).map((it * 7919 + it // width * 31) % 256)
+for round in 1..6:
+    next := dots.copy()
+    for y in 1..<height - 1:
+        for x in 1..<width - 1:
+            sum := 0
+            for dy in -1..1: for dx in -1..1: sum += dots[(y + dy) * width + x + dx]
+            next[y * width + x] = sum // 9
+    dots = next
+edges := 0
+for y in 1..<height - 1:
+    for x in 1..<width - 1:
+        i := y * width + x
+        if abs(dots[i + 1] - dots[i - 1]) + abs(dots[i + width] - dots[i - width]) > 12: edges += 1
+print(edges, dots.sum())

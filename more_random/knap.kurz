@@ -1,0 +1,13 @@
+# The best load for a bag, and the ways to pay an amount
+weights := (0..<200).map(it * 37 % 91 + 5)
+values := (0..<200).map(it * 53 % 97 + 3)
+best := [0] * 20001
+for i, w in weights:
+    for room in 20000..w by -1:
+        with := best[room - w] + values[i]
+        if with > best[room]: best[room] = with
+ways := [0] * 100001
+ways[0] = 1
+for coin in [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]:
+    for amount in coin..100000: ways[amount] = (ways[amount] + ways[amount - coin]) % 1000000007
+print(best[-1], best[5000], ways[-1])

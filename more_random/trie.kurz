@@ -1,0 +1,29 @@
+# Words in a tree of letters, with a map in each knot
+model Knot:
+    ways: {text: Knot} = {}
+    is_word: bool = false
+seed := 13
+next(limit: int): int =
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    seed // 65536 % limit
+make(): text =
+    word := ""
+    for i in 0..next(6) + 1: word += "etaoinsh"[next(8)]
+    word
+root := Knot()
+for i in 1..60000:
+    at := root
+    for c in make():
+        if c not in at.ways: at.ways[c] = Knot()
+        at = at.ways[c]
+    at.is_word = true
+has(word: text): bool =
+    at := root
+    for c in word:
+        if c not in at.ways: return false
+        at = at.ways[c]
+    at.is_word
+found := 0
+for i in 1..300000: if has(make()): found += 1
+count(knot: Knot): int = 1 + knot.ways.values().sum(count(it))
+print(found, count(root))

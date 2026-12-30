@@ -1,0 +1,39 @@
+# Customers at a bank: events in order of time, and lines of waiting customers
+model Event(time: int, kind: int, who: int)
+model Clerk(line: [int], is_free: bool = true)
+seed := 37
+next(limit: int): int =
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    seed // 65536 % limit
+events: [Event] = []
+now := 0
+for who in 0..<150000:
+    now += next(5)
+    events.add(Event(now, 0, who))
+clerks := (0..<4).map(Clerk([]))
+came := [0] * 150000
+waited, done := 0, 0
+ends: [Event] = []
+at := 0
+while at < events.length or ends:
+    first := -1
+    for i, e in ends: if first < 0 or e.time < ends[first].time: first = i
+    if at < events.length and (first < 0 or events[at].time <= ends[first].time):
+        e := events[at]
+        at += 1
+        came[e.who] = e.time
+        c := clerks.min(it.line.length)
+        c.line.add(e.who)
+        if c.is_free:
+            c.is_free = false
+            ends.add(Event(e.time + next(14) + 1, clerks.find(c), e.who))
+    else:
+        e := ends.remove_at(first)
+        c := clerks[e.kind]
+        c.line.remove_at(0)
+        done += 1
+        if c.line:
+            waited += e.time - came[c.line[0]]
+            ends.add(Event(e.time + next(14) + 1, e.kind, c.line[0]))
+        else: c.is_free = true
+print(done, waited)
