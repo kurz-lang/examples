@@ -1,0 +1,12 @@
+# Matches words against patterns with ? and *
+matches(word: text, pattern: text, i, j): bool =
+    if j == pattern.length: return i == word.length
+    if pattern[j] == "*":
+        return matches(word, pattern, i, j + 1) or (i < word.length and matches(word, pattern, i + 1, j))
+    i < word.length and (pattern[j] == "?" or pattern[j] == word[i]) and matches(word, pattern, i + 1, j + 1)
+words := (1..12000).map("ab{it * 7919 % 100003}ba{it}cab")
+found := 0
+for pattern in ["a*b*c*b", "*a?c*", "ab*9*ba*1*ab", "*b*a*c*x"]:
+    for word in words:
+        if matches(word, pattern, 0, 0): found++
+print(found)

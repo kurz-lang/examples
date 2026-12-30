@@ -1,0 +1,16 @@
+# Running sums and differences of several lists, whole numbers
+prices := (0..<200000).map(it * 7919 % 1009)
+amounts := (0..<200000).map(it * 104729 % 97 + 1)
+worth(prices, amounts) =
+    sum := 0
+    for i, p in prices: sum += p * amounts[i]
+    sum
+changes(prices) =
+    up := 0
+    for i, p in prices:
+        if i > 0 and p > prices[i - 1]: up++
+    up
+total := 0
+for round in 1..100:
+    total += worth(prices, amounts) + changes(prices)
+print(total)

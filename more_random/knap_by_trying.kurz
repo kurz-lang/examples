@@ -1,0 +1,8 @@
+# Chooses things for a bag by trying everything
+weights := [4, 12, 9, 6, 7, 11, 8, 9, 6, 5, 14, 3, 10, 13, 4, 15, 2, 16, 9, 7, 8, 11, 6, 5, 12]
+values := [5, 24, 15, 10, 13, 23, 15, 16, 11, 9, 28, 5, 19, 25, 7, 29, 3, 31, 17, 12, 14, 21, 10, 8, 22]
+best(i, room): int =
+    if i == weights.length: return 0
+    without := best(i + 1, room)
+    if weights[i] > room: without else: max(without, values[i] + best(i + 1, room - weights[i]))
+print(best(0, 110))

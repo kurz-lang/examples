@@ -1,0 +1,9 @@
+# Moves a tower and adds up where the disks go
+moves := [0, 0, 0]
+move(disks, from, to, spare) =
+    if disks == 0: return
+    move(disks - 1, from, spare, to)
+    moves[to] += disks
+    move(disks - 1, spare, to, from)
+move(25, 0, 2, 1)
+print(moves)

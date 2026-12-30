@@ -1,0 +1,24 @@
+# Quicksort by hand
+seed := 7
+next() =
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    seed
+sort_part(items: [int], low, high) =
+    if low >= high: return
+    middle := items[(low + high) // 2]
+    i := low
+    j := high
+    while i <= j:
+        while items[i] < middle: i++
+        while items[j] > middle: j--
+        if i <= j:
+            kept := items[i]
+            items[i] = items[j]
+            items[j] = kept
+            i++
+            j--
+    sort_part(items, low, j)
+    sort_part(items, i, high)
+numbers := (1..1500000).map(next())
+sort_part(numbers, 0, numbers.length - 1)
+print(numbers[0], numbers[200000], numbers[-1])

@@ -1,0 +1,15 @@
+# The angle between long rows of numbers, as in a search for similar texts
+ROWS :: 300
+SIZE :: 256
+rows := (0..<ROWS).map(r => (0..<SIZE).map(float((r * 31 + it * 17) % 101) / 101))
+dot(a, b) =
+    total := 0.0
+    for i, x in a: total += x * b[i]
+    total
+best := 0.0
+pair := (0, 0)
+for i, a in rows:
+    for j, b in rows[..<i]:
+        value := dot(a, b)
+        if value > best: best, pair = value, (i, j)
+print("{best:.4f}", pair)

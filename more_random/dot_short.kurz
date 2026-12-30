@@ -1,0 +1,10 @@
+# Points of three numbers: very short lists
+dot(a, b) =
+    total := 0
+    for i, x in a: total += x * b[i]
+    total
+points := (0..<1000).map([it % 7, it % 11, it % 13])
+total := 0
+for a in points:
+    for b in points: total += dot(a, b)
+print(total)

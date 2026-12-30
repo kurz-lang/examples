@@ -1,0 +1,10 @@
+# Marks in lists of true and false, and in texts
+names := (0..<3000).map("n{it * 7919 % 3001}")
+seen := [false] * 3000
+order := (0..<3000).map(it * 1009 % 3000)
+hits := 0
+for round in 1..400:
+    for i, at in order:
+        if not seen[at] and names[i].length > 3: hits++
+        seen[i] = not seen[i]
+print(hits)

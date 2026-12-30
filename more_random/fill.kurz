@@ -1,0 +1,13 @@
+# Fills areas of a map, one after another
+W :: 1500
+grid := (0..<W * W).map((it * 7919 + it // W * 31) % 10 < 7)
+fill(x, y): int =
+    if x < 0 or y < 0 or x >= W or y >= W or not grid[y * W + x]: return 0
+    grid[y * W + x] = false
+    1 + fill(x + 1, y) + fill(x - 1, y) + fill(x, y + 1) + fill(x, y - 1)
+sizes := []
+for y in 0..<W:
+    for x in 0..<W:
+        size := fill(x, y)
+        if size > 0: sizes.add(size)
+print(sizes.length, sizes.max(), sizes.sum())

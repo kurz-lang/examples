@@ -1,0 +1,9 @@
+# Makes full binary trees and counts their nodes
+model Tree:
+    left: Tree or nothing
+    right: Tree or nothing
+grow(depth): Tree = if depth == 0: Tree(nothing, nothing) else: Tree(grow(depth - 1), grow(depth - 1))
+size(tree: Tree): int = 1 + (if tree.left: size(tree.left) else: 0) + (if tree.right: size(tree.right) else: 0)
+total := 0
+for round in 1..60: total += size(grow(14))
+print(total)

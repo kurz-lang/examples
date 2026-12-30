@@ -1,0 +1,11 @@
+# Counts the ways to place 10 queens that do not attack each other, with bits
+place(columns, left, right, all) =
+    if columns == all: return 1
+    count := 0
+    free := all - (all & (columns | left | right))
+    while free != 0:
+        bit := free & -free
+        free -= bit
+        count += place(columns | bit, (left | bit) << 1, (right | bit) >> 1, all)
+    count
+print(place(0, 0, 0, 2047), place(0, 0, 0, 8191))

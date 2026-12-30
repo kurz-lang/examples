@@ -1,0 +1,5 @@
+gcd_of(a, b) = if b == 0: a else: gcd_of(b, a % b)
+sum := 0
+for a in 1..1500:
+    for b in 1..1000: sum += gcd_of(a, b)
+print(sum)

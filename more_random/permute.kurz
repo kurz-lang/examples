@@ -1,0 +1,14 @@
+# Counts the orders of 9 numbers where neighbours differ by 2 or more
+count(items: [int], place): int =
+    if place == items.length: return 1
+    total := 0
+    for j in place..<items.length:
+        if place > 0 and abs(items[j] - items[place - 1]) < 2: continue
+        kept := items[j]
+        items[j] = items[place]
+        items[place] = kept
+        total += count(items, place + 1)
+        items[place] = items[j]
+        items[j] = kept
+    total
+print(count((1..11).map(it), 0))
