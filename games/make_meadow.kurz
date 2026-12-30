@@ -1,0 +1,72 @@
+# Draws the tiles and writes the map for tiled_meadow.kurz, in the format of the editor Tiled. The map can then be opened
+# and changed in Tiled: kurz run make_meadow.kurz
+use images
+
+TILES :: ["grass", "earth", "plank", "coin", "coin2", "bush", "up", "down"]
+sheet := new_image(16 * TILES.length, 16)
+sheet.box(0, 0, 32, 16, "#9a6240")
+for i in 0..<5: sheet.box(3 + i * 6, 6 + i * 5 % 9, 2, 2, "#7d4a35")
+sheet.box(0, 0, 16, 4, "#63bf45")
+sheet.box(32, 0, 16, 5, "#d99a5b")
+sheet.box(32, 4, 16, 1, "#7d4a35")
+sheet.circle(56, 8, 4, "#ffd84a")
+sheet.box(71, 4, 2, 9, "#ffd84a")
+for x in [84, 88, 92]: sheet.circle(x, 11, 4, "#3f9a4c")
+for i in 0..<16:
+    sheet.box(96 + i, 15 - i, 1, i + 1, "#9a6240")
+    sheet.box(96 + i, 15 - i, 1, 3, "#63bf45")
+    sheet.box(112 + i, i, 1, 16 - i, "#9a6240")
+    sheet.box(112 + i, i, 1, 3, "#63bf45")
+sheet.box(96, 15, 1, 1, "#63bf45")
+hills := new_image(160, 100)
+for x in 0..<160:
+    top := round(25 + sin(x * PI / 40) * 9 + sin(x * PI / 16) * 4)
+    hills.box(x, top, 1, 100 - top, "#2b4a6f")
+made := make_folder("maps")
+sheet.save("maps/meadow_tiles.png")
+hills.save("maps/meadow_hills.png")
+
+GROUND :: """
+                                                
+                                                
+                                                
+                                                
+            ----              ---               
+                                          ----  
+                   /#\\                          
+      ---         /EEE\\        ---              
+                 /EEEEE\\                        
+#################EEEEEEE#########   ############
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE   EEEEEEEEEEEE
+"""
+BEFORE :: """
+                                                
+                                                
+                                                
+             oo                                 
+                               o                
+                    o                      oo   
+       o                                        
+                                                
+   b      b   bb              b        b   b    
+                                                
+                                                
+"""
+model Layer(id: int, name: text, type: text, class: text, width: int, height: int, data: [int], opacity: int = 1, visible: bool = true, x: int = 0, y: int = 0)
+model Things(id: int, name: text, type: text, objects: [Thing], opacity: int = 1, visible: bool = true, x: int = 0, y: int = 0)
+model Thing(id: int, name: text, type: text, x: int, y: int, width: int = 0, height: int = 0, rotation: int = 0, point: bool = true, visible: bool = true)
+
+numbers(drawing, letters: {text: int}) = drawing.lines().where(it != "").map(line => line.characters().map(letters.get(it, 0))).flat()
+ground := Layer(2, "ground", "tilelayer", "", 48, 11, numbers(GROUND, {"#" = 1, E = 2, "-" = 3, "/" = 7, "\\" = 8}))
+front := Layer(3, "bushes and coins", "tilelayer", "front", 48, 11, numbers(BEFORE, {b = 6}))
+things: [Thing] = [Thing(1, "hero", "", 24, 128)]
+for i, letter in BEFORE.lines().where(it != "").map(.characters()).flat():
+    if letter == "o": things.add(Thing(things.length + 1, "", "coin", i % 48 * 16, i // 48 * 16))
+for (x, y) in [(150, 135), (440, 135), (600, 135)]: things.add(Thing(things.length + 1, "", "slime", x, y))
+objects := Things(4, "things", "objectgroup", things)
+sky := "\{\"id\":1,\"name\":\"hills\",\"type\":\"imagelayer\",\"image\":\"meadow_hills.png\",\"repeatx\":true,\"offsetx\":0,\"offsety\":90,\"parallaxx\":0.3,\"opacity\":1,\"visible\":true,\"x\":0,\"y\":0}"
+kinds := [(0, "solid"), (1, "solid"), (2, "platform"), (6, "slope_up"), (7, "slope_down")].map("\{\"id\":{it[0]},\"type\":\"{it[1]}\"}")
+kinds.add("\{\"id\":3,\"type\":\"coin\",\"animation\":[\{\"duration\":300,\"tileid\":3},\{\"duration\":150,\"tileid\":4}]}")
+set := "\{\"firstgid\":1,\"name\":\"meadow\",\"image\":\"meadow_tiles.png\",\"imagewidth\":{sheet.width},\"imageheight\":16,\"tilewidth\":16,\"tileheight\":16,\"tilecount\":{TILES.length},\"columns\":{TILES.length},\"margin\":0,\"spacing\":0,\"tiles\":[{kinds.join(",")}]}"
+write("maps/meadow.tmj", "\{\"type\":\"map\",\"version\":\"1.10\",\"tiledversion\":\"1.10.2\",\"orientation\":\"orthogonal\",\"renderorder\":\"right-down\",\"infinite\":false,\"compressionlevel\":-1,\"width\":48,\"height\":11,\"tilewidth\":16,\"tileheight\":16,\"nextlayerid\":5,\"nextobjectid\":{things.length + 1},\"layers\":[{sky},{to_json(ground)},{to_json(objects)},{to_json(front)}],\"tilesets\":[{set}]}\n")
+print("maps/meadow.tmj with {things.length} objects")

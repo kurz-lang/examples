@@ -1,0 +1,36 @@
+# A level from the free editor Tiled (mapeditor.org): open maps/meadow.tmj there, change it, and play it here. The classes of
+# the tiles say what is solid, and the objects say where the hero, coins and slimes start.
+use game
+
+window := open_window("Meadow", 240, 160, scale = 4)
+level := open_map("maps/meadow.tmj")
+
+things(kind, width, height, color) = level.objects.where(it.kind == kind).map(place => new_sprite([picture_of(new_image(width, height, color))], place.x + 8 - width / 2, place.y + 8 - height / 2))
+start := level.objects.where(it.name == "hero")[0]
+hero := new_sprite([picture_of(new_image(11, 14, "orange"))], start.x, start.y)
+coins := things("coin", 6, 6, "yellow")
+slimes := things("slime", 13, 9, "#7ad04b")
+camera := Camera(speed = 8)
+sparks := Particles()
+
+while window.next() and not window.is_held("escape"):
+    seconds := min(window.seconds(), 0.05)
+    falls := hero.speed_y > 0 and not hero.is_on_ground
+    hero.run_with_keys(window, level)
+    for slime in slimes: slime.patrol(level, 25, seconds)
+    for coin in coins.where(it.touches(hero)): sparks.burst(coin.x, coin.y, 12, "yellow")
+    coins = coins.where(not it.touches(hero))
+    if falls and slimes.any(it.touches(hero)):
+        slimes = slimes.where(not it.touches(hero))
+        hero.speed_y = -200
+        camera.shake(2, 0.15)
+    else if slimes.any(it.touches(hero)) or hero.y > level.height + 40: hero.x, hero.y, hero.speed_y = start.x, start.y, 0.0
+    sparks.move(seconds, 200)
+    camera.follow(hero, level, window)
+    window.clear("#101830")
+    level.draw(window, camera)
+    for sprite in coins + slimes: sprite.draw(window, camera)
+    hero.draw(window, camera)
+    sparks.draw(window, camera)
+    level.draw_front(window, camera)
+    window.write(4, 4, "coins left: {coins.length}")
