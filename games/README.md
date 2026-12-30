@@ -7,6 +7,7 @@ Get the packages first, with `kurz install` in this folder. They need a Kurz new
 | [fox_platformer.kurz](fox_platformer.kurz) | A platform game: coins, slimes to jump on, and a flag at the end |
 | [hop.kurz](hop.kurz) | A platform game in about 60 lines, as short as the library allows |
 | [rocks.kurz](rocks.kurz) | A ship that turns to the mouse, shoots rocks and gets faster ones |
+| [tower.kurz](tower.kurz) | Ladders and a moving platform lead up to the flag |
 | [tiled_meadow.kurz](tiled_meadow.kurz) | A level from the editor Tiled, with slopes, animated coins and hills. [make_meadow.kurz](make_meadow.kurz) made its map |
 | [crystal_maze_3d.kurz](crystal_maze_3d.kurz) | A 3D maze with crystals, a ghost and a map |
 | [online_tag.kurz](online_tag.kurz) | Tag for several players over a network |

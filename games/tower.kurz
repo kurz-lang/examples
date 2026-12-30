@@ -1,0 +1,51 @@
+# Tower: ladders and moving platforms lead up to the flag. Up and down climb, space jumps.
+use game
+
+window := open_window("Tower", 192, 144, scale = 5)
+wall := picture_of(new_image(16, 16, "#6b5b95"))
+rungs := new_image(16, 16)
+for x in [3, 11]: rungs.box(x, 0, 2, 16, "#d99a5b")
+for y in [2, 7, 12]: rungs.box(3, y, 10, 2, "#b57a50")
+plank := picture_of(new_image(28, 5, "#ffd84a"))
+
+level := new_level("""
+                
+              F 
+             ###
+                
+                
+##H             
+  H             
+  H       o     
+  H             
+  H             
+ ###   ####H####
+           H    
+   o       H    
+           H    
+p          H    
+########   #####
+""", {"#" = wall, H = picture_of(rungs)}, ladders = "H")
+level.add_lift(plank, [(48, 80), (180, 80), (180, 32)], 45, 0.7)
+
+place := level.take("p")[0]
+hero := new_sprite([picture_of(new_image(10, 14, "orange"))], place[0], place[1] + 2)
+flag := new_sprite([picture_of(new_image(5, 16, "red"))], level.take("F")[0][0], 16)
+coins := level.take("o").map(at => new_sprite([picture_of(new_image(6, 6, "yellow"))], at[0] + 5, at[1] + 5))
+camera := Camera(speed = 6)
+sparks := Particles()
+
+while window.next() and not window.is_held("escape"):
+    seconds := min(window.seconds(), 0.05)
+    level.move_lifts(seconds)
+    hero.run_with_keys(window, level, jump = 40)
+    for coin in coins.where(it.touches(hero)): sparks.burst(coin.x, coin.y, 12, "yellow")
+    coins = coins.where(not it.touches(hero))
+    if hero.y > level.height: hero.x, hero.y, hero.speed_y = place[0], place[1], 0.0
+    sparks.move(seconds, 200)
+    camera.follow(hero, level, window)
+    window.clear("#1b1530")
+    level.draw(window, camera)
+    for sprite in coins + [flag, hero]: sprite.draw(window, camera)
+    sparks.draw(window, camera)
+    if hero.touches(flag): write_middle(window, "At the top!", 0, 192, 60, "yellow", 2)
