@@ -1,0 +1,19 @@
+# Edit distance and equal letters of words with 12 letters
+distance(a, b) =
+    previous := (0..b.length).map(it)
+    for i in 1..a.length:
+        current := [i]
+        for j in 1..b.length:
+            replaced := previous[j - 1]
+            if a[i - 1] != b[j - 1]: replaced += 1
+            current.add(min(replaced, min(previous[j], current[j - 1]) + 1))
+        previous = current
+    previous[-1]
+seed := 7
+next(limit) =
+    seed = seed * 16807 % 2147483647
+    seed % limit
+words := (1..50).map((1..12).map("abcde"[next(5)]).join(""))
+sum := 0
+for turn in 1..104166: sum += distance(words[turn % 50], words[turn * 7 % 50])
+print(sum)

@@ -1,0 +1,20 @@
+# Longest common letters of words with 12 letters, in one list that stays
+row := [0] * 13
+common(a, b) =
+    for j in 0..b.length: row[j] = 0
+    for i in 0..<a.length:
+        before := 0
+        for j in 0..<b.length:
+            old := row[j + 1]
+            if a[i] == b[j]: row[j + 1] = before + 1
+            else: row[j + 1] = max(old, row[j])
+            before = old
+    row[b.length]
+seed := 7
+next(limit) =
+    seed = seed * 16807 % 2147483647
+    seed % limit
+words := (1..50).map((1..12).map("abcde"[next(5)]).join(""))
+sum := 0
+for turn in 1..208333: sum += common(words[turn % 50], words[turn * 7 % 50])
+print(sum)
