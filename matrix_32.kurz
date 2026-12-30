@@ -1,0 +1,19 @@
+# Multiplies two matrices of 400 x 400 decimals of 32 bits each.
+N :: 400
+made(factor) = (0..<N).map(row => float32((0..<N).map(float((row * factor + it * 7) % 10) / 4)))
+
+times(a, b) =
+    result := []
+    for row in a:
+        line: [float32] = [0.0] * N
+        for k, x in row:
+            other := b[k]
+            for j in 0..<N: line[j] += x * other[j]
+        result.add(line)
+    result
+
+a := made(3)
+b := made(5)
+c := times(times(a, b), b)
+print("{c[0][0]:.1f} {c[17][331]:.1f} {c[399][399]:.1f}")
+print("sum {c.sum(.sum):.1f}")
