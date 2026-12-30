@@ -1,0 +1,17 @@
+# Many short loops over short words
+words := (0..<1000).map(i => "abcdefghij"[0..<i % 5 + 1])
+vowels(word: text): int =
+    n := 0
+    for i in 0..<word.length: if word[i] == "a" or word[i] == "e": n += 1
+    n
+same(a: text, b: text): bool =
+    if a.length != b.length: return false
+    i := 0
+    while i < a.length:
+        if a[i] != b[i]: return false
+        i += 1
+    true
+total := 0
+for round in 1..3000: for word in words: total += vowels(word)
+for round in 1..3000: for i in 1..<words.length: if same(words[i], words[i - 1]) or same(words[i], words[i // 5 * 5 + i % 5]): total += 1
+print(total)

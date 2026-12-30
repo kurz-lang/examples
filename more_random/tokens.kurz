@@ -1,0 +1,32 @@
+# Reads a formula letter by letter into tokens, and calculates it with two stacks
+is_digit(c: text): bool = c >= "0" and c <= "9"
+rank(op: text): int = if op == "*": 2 else: if op == "+" or op == "-": 1 else: 0
+apply(values: [int], op: text) =
+    b, a := values.pop(), values.pop()
+    values.add((if op == "+": a + b else: if op == "-": a - b else: a * b) % 1000003)
+solve(source: text): int =
+    values: [int] = []
+    ops: [text] = []
+    i := 0
+    while i < source.length:
+        c := source[i]
+        if is_digit(c):
+            start := i
+            while i < source.length and is_digit(source[i]): i += 1
+            values.add(int(source[start..<i]))
+            continue
+        if c == "(": ops.add(c)
+        else if c == ")":
+            while ops[-1] != "(": apply(values, ops.pop())
+            ops.pop()
+        else if c != " ":
+            while ops and rank(ops[-1]) >= rank(c): apply(values, ops.pop())
+            ops.add(c)
+        i += 1
+    while ops: apply(values, ops.pop())
+    values[0]
+part := "12 + 3 * (45 - 6) * 7 - (8 + 91 * (2 + 3)) + 123 * 4 - "
+formula := part.repeat(20) + "1"
+total := 0
+for i in 1..3000: total += solve(formula)
+print(total)

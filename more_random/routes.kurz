@@ -1,0 +1,45 @@
+# The shortest ways through a network, with a heap written by hand
+model Way(to: int, cost: int)
+model Next(cost: int, node: int)
+seed := 23
+next(limit: int): int =
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    seed // 128 % limit
+push(heap: [Next], item: Next) =
+    heap.add(item)
+    i := heap.length - 1
+    while i > 0:
+        up := (i - 1) // 2
+        if heap[up].cost <= heap[i].cost: return
+        heap[up], heap[i] = heap[i], heap[up]
+        i = up
+pop(heap: [Next]): Next =
+    top := heap[0]
+    last := heap.pop()
+    if heap:
+        heap[0] = last
+        i := 0
+        while 2 * i + 1 < heap.length:
+            c := 2 * i + 1
+            if c + 1 < heap.length and heap[c + 1].cost < heap[c].cost: c += 1
+            if heap[i].cost <= heap[c].cost: return top
+            heap[i], heap[c] = heap[c], heap[i]
+            i = c
+    top
+nodes := 100000
+ways: [[Way]] = (0..<nodes).map([])
+for i in 0..<500000: ways[next(nodes)].add(Way(next(nodes), next(100) + 1))
+FAR :: 1000000000
+best := [FAR] * nodes
+best[0] = 0
+heap := [Next(0, 0)]
+while heap:
+    now := pop(heap)
+    if now.cost > best[now.node]: continue
+    for way in ways[now.node]:
+        cost := now.cost + way.cost
+        if cost < best[way.to]:
+            best[way.to] = cost
+            push(heap, Next(cost, way.to))
+reached := best.where(it < FAR)
+print(reached.length, reached.max(), reached.sum())

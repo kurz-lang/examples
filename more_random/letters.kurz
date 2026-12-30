@@ -1,0 +1,22 @@
+# Groups words that have the same letters, and shifts letters
+seed := 41
+words: [text] = []
+for i in 0..<120000:
+    word := ""
+    for j in 0..3:
+        seed = (seed * 1103515245 + 12345) % 2147483648
+        word += "abcdefgh"[seed // 65536 % 8]
+    words.add(word)
+groups: {text: [text]} = {}
+for word in words:
+    key := word.characters().sort().join("")
+    if key not in groups: groups[key] = []
+    groups[key].add(word)
+largest := groups.values().max(.length)
+shift(word: text, by: int): text =
+    result := ""
+    for c in word: result += "abcdefghijklmnopqrstuvwxyz"[(c.code() - 97 + by) % 26]
+    result
+total := 0
+for i, word in words: total += shift(word, i % 26)[0].code()
+print(groups.length, largest.length, total)

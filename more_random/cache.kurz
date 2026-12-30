@@ -1,0 +1,52 @@
+# Keeps the 5000 newest entries: a map and a chain in both directions
+model Entry(key: int, value: int, before: Entry or nothing = nothing, after: Entry or nothing = nothing)
+model Cache:
+    size: int
+    known: {int: Entry} = {}
+    first: Entry or nothing = nothing
+    last: Entry or nothing = nothing
+    take_out(e: Entry) =
+        b, a := e.before, e.after
+        if b: b.after = a else: first = a
+        if a: a.before = b else: last = b
+        e.before = nothing
+        e.after = nothing
+    put_first(e: Entry) =
+        f := first
+        e.after = f
+        if f: f.before = e else: last = e
+        first = e
+    read(key: int): int =
+        e := if key in known: known[key] else: nothing
+        if e == nothing: return -1
+        self.take_out(e)
+        self.put_first(e)
+        e.value
+    write(key: int, value: int) =
+        e := if key in known: known[key] else: nothing
+        if e:
+            e.value = value
+            self.take_out(e)
+            self.put_first(e)
+            return
+        if known.length >= size:
+            old := last
+            if old:
+                self.take_out(old)
+                known.remove(old.key)
+        fresh := Entry(key, value)
+        known[key] = fresh
+        self.put_first(fresh)
+seed := 3
+c := Cache(5000)
+hits, total := 0, 0
+for i in 0..<3000000:
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    key := seed // 256 % 8000
+    if i % 3 == 0: c.write(key, i)
+    else:
+        v := c.read(key)
+        if v >= 0:
+            hits += 1
+            total += v % 7
+print(hits, total)

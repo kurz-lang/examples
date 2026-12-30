@@ -1,0 +1,23 @@
+# Equations with many unknowns, solved with rows of decimals
+seed := 31
+n := 420
+rows: [[float]] = []
+for y in 0..<n:
+    row: [float] = []
+    for x in 0..n:
+        seed = (seed * 1103515245 + 12345) % 2147483648
+        row.add(seed / 2147483648 - 0.5)
+    rows.add(row)
+for i in 0..<n:
+    pivot := i
+    for y in i + 1..<n: if abs(rows[y][i]) > abs(rows[pivot][i]): pivot = y
+    rows[i], rows[pivot] = rows[pivot], rows[i]
+    for y in i + 1..<n:
+        factor := rows[y][i] / rows[i][i]
+        for x in i..n: rows[y][x] -= factor * rows[i][x]
+answer := [0.0] * n
+for i in n - 1..0 by -1:
+    total := rows[i][n]
+    for x in i + 1..<n: total -= rows[i][x] * answer[x]
+    answer[i] = total / rows[i][i]
+print("{answer.sum():.6f}")

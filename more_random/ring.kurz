@@ -1,0 +1,19 @@
+# A ring of numbers, sums with a limit, and a random walk on a torus
+ring := [0] * 1000
+at := 0
+for i in 0..<30000000:
+    at = (at + 7) % ring.length
+    ring[at] += i
+limit := 1000003 + arguments().length
+total := 0
+for x in ring: total = (total + x) % limit
+a, b := 1, 1
+for i in 0..<20000000: a, b = b, (a + b) % limit
+w, x, y, seed := 640 + arguments().length, 5, 9, 3
+for i in 0..<10000000:
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    x = (x + seed // 65536 % 3 - 1) % w
+    y = (y - seed // 262144 % 3 + 1) % w
+hash, m := 7, 1000000007 + arguments().length
+for i in 0..<20000000: hash = (hash * 31 + i) % m
+print(total, b, x, y, hash)

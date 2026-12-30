@@ -1,0 +1,12 @@
+# Sales as models, filtered, grouped and summed with small functions
+model Sale(shop: int, item: int, count: int, price: float)
+seed := 21
+next(limit: int): int =
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    seed // 128 % limit
+sales := (0..<500000).map(Sale(next(50), next(1000), next(9) + 1, next(10000) / 100))
+for round in 1..5:
+    by_shop := sales.where(it.count > round).group(.shop)
+    best := by_shop.keys().map(shop => (shop, by_shop[shop].sum(it.count * it.price))).sort(it[1])
+    top := sales.where(it.price > 50).sort(.price)[0..<3].map(.item)
+    print("{best[-1][0]} {best[-1][1]:.2f}", top, sales.any(it.price < 0), sales.max(.price).price)

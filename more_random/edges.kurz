@@ -1,0 +1,25 @@
+# The cheapest network: edges sorted by length, joined with union-find
+model Edge(from: int, to: int, cost: int)
+find(parent: [int], x: int): int =
+    at := x
+    while parent[at] != at:
+        parent[at] = parent[parent[at]]
+        at = parent[at]
+    at
+seed := 11
+next(limit: int): int =
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    seed // 128 % limit
+nodes := 200000
+edges: [Edge] = []
+for i in 0..<1000000: edges.add(Edge(next(nodes), next(nodes), next(1000000)))
+edges = edges.sort(.cost)
+parent := (0..<nodes).map(it)
+total, used := 0, 0
+for e in edges:
+    a, b := find(parent, e.from), find(parent, e.to)
+    if a != b:
+        parent[a] = b
+        total += e.cost
+        used += 1
+print(total, used)
