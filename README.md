@@ -29,6 +29,7 @@ Or [try them in the browser](https://codespaces.new/kurz-lang/examples) with Git
 | [linking.kurz](linking.kurz) | A tour of many features at once |
 | [account_rules.kurz](account_rules.kurz) | Rules in a model, and a function inside a function |
 | [shared_variables.kurz](shared_variables.kurz) | How functions use the variables of the main program |
+| [number_formats.kurz](number_formats.kurz) | Commas between thousands, percent, and digits of 16 and 2; needs a Kurz newer than 0.0.21 |
 | [python_habits.kurz](python_habits.kurz) | Habits from other languages that Kurz understands |
 
 ## In the terminal
@@ -59,6 +60,10 @@ Or [try them in the browser](https://codespaces.new/kurz-lang/examples) with Git
 ## Everyday work
 
 [everyday/](everyday) has a to-do list, a sales report, a log summary, memberships and a link shortener.
+
+## For measuring speed
+
+[more_random/](more_random) has small programs that compare the speed of Kurz from one version to the next, such as sorting, queens and edit distance.
 
 ## Written by AI
 
