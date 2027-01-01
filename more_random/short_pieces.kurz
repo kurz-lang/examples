@@ -1,0 +1,9 @@
+words := "ab cde fghi a klmno pq rstuvw".split()
+total := 0
+for n in 1..400:
+    s := ""
+    for i in 0..<20000:
+        s += words[i % 7]
+        s += ", "
+    total += s.length
+print(total)

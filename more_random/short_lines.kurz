@@ -1,0 +1,7 @@
+line_of(n) =
+    parts := []
+    for i in 1..8: parts.add("{n * i % 97}")
+    parts.join(",")
+total := 0
+for n in 1..300000: total += line_of(n).length
+print(total)
