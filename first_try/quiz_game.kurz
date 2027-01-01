@@ -1,0 +1,26 @@
+# A quiz with points for speed; answers come from a list, so that it can run by itself
+model Question(text: text, choices: [text], right: int)
+QUESTIONS := [
+    Question("What is 7 * 8?", ["54", "56", "64"], 1),
+    Question("Which is a planet?", ["Mars", "Sirius", "Luna"], 0),
+    Question("How many bits has a byte?", ["4", "8", "16"], 1)
+]
+ANSWERS := ["b", "a", "x", "c"]
+turn := 0
+answer() =
+    turn += 1
+    ANSWERS[turn - 1]
+points := 0
+for number, question in QUESTIONS:
+    print("{number + 1}. {question.text}")
+    for i, choice in question.choices: print("   {char(97 + i)}) {choice}")
+    place := -1
+    while place < 0 or place >= question.choices.length:
+        given := answer()
+        place = given.code() - 97
+        if place < 0 or place >= question.choices.length: print("   ? {given}")
+    if place == question.right:
+        points += 10
+        print("   right!")
+    else: print("   no, it is {question.choices[question.right]}")
+print("{points} of {QUESTIONS.length * 10} points")

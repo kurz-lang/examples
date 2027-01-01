@@ -1,0 +1,12 @@
+# A table of exchange rates, worked out from rates to one currency, with lined up columns
+RATES :: {EUR = 1.0, USD = 1.0842, GBP = 0.8561, JPY = 163.27}
+names := RATES.keys()
+print("{"":5}" + names.map("{it:>10}").join(""))
+for from in names:
+    cells := names.map(to => "{RATES[to] / RATES[from]:>10.4f}")
+    print("{from:5}{cells.join("")}")
+convert(amount, from, to) = amount * RATES[to] / RATES[from]
+for (amount, from, to) in [(100, "USD", "JPY"), (2500.5, "JPY", "GBP")]:
+    print("{amount:,.2f} {from} = {convert(amount, from, to):,.2f} {to}")
+best := names.max(n => RATES[n])
+print("most units for one euro: {best}")

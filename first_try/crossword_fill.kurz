@@ -1,0 +1,31 @@
+# Puts words into a crossword: across and down, where they share letters
+WORDS :: ["compiler", "memory", "loop", "text", "pointer", "map", "tree"]
+SIZE :: 15
+grid := (1..SIZE).map([" "] * SIZE)
+fits(word, r, c, dr, dc) =
+    if r < 0 or c < 0 or r + dr * word.length > SIZE or c + dc * word.length > SIZE: return -1
+    if free(r - dr, c - dc) == false or free(r + dr * word.length, c + dc * word.length) == false: return -1
+    shared := 0
+    for i, letter in word:
+        y, x := r + dr * i, c + dc * i
+        if grid[y][x] == letter: shared++
+        else if grid[y][x] != " " or not free(y + dc, x + dr) or not free(y - dc, x - dr): return -1
+    shared
+free(r, c) = r < 0 or c < 0 or r >= SIZE or c >= SIZE or grid[r][c] == " "
+place(word, r, c, dr, dc) =
+    for i, letter in word: grid[r + dr * i][c + dc * i] = letter
+place(WORDS[0], 7, 3, 0, 1)
+missing := []
+for word in WORDS[1..]:
+    best := (0, 0, 0, 0, 0)
+    for r in 0..<SIZE:
+        for c in 0..<SIZE:
+            for (dr, dc) in [(0, 1), (1, 0)]:
+                n := fits(word, r, c, dr, dc)
+                if n > best[0]: best = (n, r, c, dr, dc)
+    if best[0] > 0: place(word, best[1], best[2], best[3], best[4])
+    else: missing.add(word)
+for row in grid:
+    line := row.join("").replace_all(" +$", "")
+    if line: print(line)
+print("left out: {missing}")

@@ -1,0 +1,21 @@
+# Networks such as 10.0.0.0/8: first and last address, and which one an address belongs to
+number(ip: text) =
+    parts := ip.split(".").map(int(it))
+    if parts.length != 4 or parts.any(it not in 0..255): fail("not an address: {ip}")
+    parts[0] << 24 | parts[1] << 16 | parts[2] << 8 | parts[3]
+written(n) = [24, 16, 8, 0].map(n >> it & 255).join(".")
+model Net(name: text, first: int, last: int):
+    size() = last - first + 1
+net(name, source: text) =
+    ip, bits := source.split("/")
+    mask := 0xFFFFFFFF << (32 - int(bits)) & 0xFFFFFFFF
+    low := number(ip) & mask
+    Net(name, low, low | (mask ^ 0xFFFFFFFF))
+nets := [net("office", "10.1.0.0/16"), net("printers", "10.1.7.0/24"), net("home", "192.168.1.77/28")]
+for n in nets: print("{n.name:<9}{written(n.first)} - {written(n.last)} ({n.size():,})")
+for ip in ["10.1.7.9", "10.1.200.3", "192.168.1.80", "8.8.8.8", "300.1.1.1"]:
+    try:
+        n := number(ip)
+        fits := nets.where(n in it.first..it.last).sort(.size())
+        print("{ip}: {if fits: fits[0].name else: "nowhere"}")
+    catch problem: print(problem)

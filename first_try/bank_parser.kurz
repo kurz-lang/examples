@@ -1,0 +1,29 @@
+# Reads a bank statement with messy lines, and sums it by month and by kind
+STATEMENT := """
+03.01.2027;Salary ACME;+2,500.00
+05.01.2027;Rent January;-900.00
+17.01.2027;SUPERMARKET 0231;-64.20
+broken line
+02.02.2027;Supermarket 0231;-71.05
+05.02.2027;Rent February;-900.00
+19.02.2027;Cinema;-24.50
+"""
+KINDS :: {rent = "home", supermarket = "food", cinema = "fun", salary = "income"}
+model Entry(date: Time, what: text, amount: float):
+    kind() =
+        for word, kind in KINDS:
+            if what.lower().has(word): return kind
+        "other"
+read_entry(line): Entry =
+    parts := line.match("(\d{2})\.(\d{2})\.(\d{4});([^;]+);([-+][\d,.]+)")
+    if not parts: fail("cannot read: {line}")
+    day, month, year, what, amount := parts
+    Entry(parse_time("{year}-{month}-{day}"), what.title(), float(amount.replace(",", "").replace("+", "")))
+entries := []
+for line in STATEMENT.trim().lines():
+    try: entries.add(read_entry(line))
+    catch problem: print(problem)
+for month, group in entries.group(.date.month_name()):
+    print("{month}: {group.sum(.amount):+,.2f}")
+    for kind, items in group.group(.kind()).sort(): print("  {kind:<8}{items.sum(.amount):>12,.2f}")
+print(entries.min(.amount).what)

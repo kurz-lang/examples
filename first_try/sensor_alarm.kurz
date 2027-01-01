@@ -1,0 +1,19 @@
+# Watches values of sensors, tells when one leaves its range, and when it is back
+model Sensor:
+    name: text
+    low: float
+    high: float
+    is_alarm = false
+    history: [float] = []
+    read(value, tell) =
+        history.add(value)
+        outside := value < low or value > high
+        if outside and not is_alarm: tell("{name}: {value} is outside {low}..{high}")
+        if not outside and is_alarm: tell("{name}: back to normal")
+        is_alarm = outside
+messages := []
+sensors := [Sensor("heat", 15, 25), Sensor("water", 0.2, 0.8)]
+for (i, value) in [(0, 20), (1, 0.5), (0, 26.5), (0, 27), (1, 0.1), (0, 24), (1, 0.15)]:
+    sensors[i].read(value, line => messages.add(line))
+for line in messages: print(line)
+for s in sensors: print("{s.name}: {s.history.min()} to {s.history.max()}, {if s.is_alarm: "ALARM" else: "ok"}")

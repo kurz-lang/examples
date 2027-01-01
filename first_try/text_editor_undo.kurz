@@ -1,0 +1,32 @@
+# Changes to a text that can be undone and redone
+model Change(at: int, old: text, new: text)
+model Editor:
+    content = ""
+    done: [Change] = []
+    undone: [Change] = []
+    replace(at, count, new) =
+        old := content[at..<at + count]
+        apply(Change(at, old, new))
+        undone = []
+    apply(change: Change) =
+        content = content[..<change.at] + change.new + content[change.at + change.old.length..]
+        done.add(change)
+    undo() =
+        if not done: return false
+        last := done.pop()
+        content = content[..<last.at] + last.old + content[last.at + last.new.length..]
+        undone.add(last)
+        true
+    redo() =
+        if not undone: return false
+        apply(undone.pop())
+        true
+    text() = "\"{content}\" ({done.length} done, {undone.length} undone)"
+editor := Editor()
+editor.replace(0, 0, "Hello world")
+editor.replace(6, 5, "Kurz")
+editor.replace(0, 1, "J")
+print(editor)
+for _ in 1..2: editor.undo()
+print(editor)
+print(editor.redo(), editor.redo(), editor.redo(), editor)

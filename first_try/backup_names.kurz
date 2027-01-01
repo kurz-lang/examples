@@ -1,0 +1,14 @@
+# Keeps the newest copies of a file: names with a number, and the oldest ones are deleted
+make_folder("backups")
+KEEP :: 3
+save(content) =
+    numbers := list_files("backups").map(name => int(name.match("copy_(\d+)\.txt")[0]))
+    next := if numbers: numbers.max() + 1 else: 1
+    write("backups/copy_{next:03}.txt", content)
+    files := list_files("backups").sort()
+    while files.length > KEEP: delete_file("backups/" + files.pop(0))
+for i in 1..5: save("version {i}")
+for name in list_files("backups"): print("{name}: {read("backups/{name}")}")
+for name in list_files("backups"): delete_file("backups/{name}")
+delete_file("backups")
+print(file_exists("backups"))

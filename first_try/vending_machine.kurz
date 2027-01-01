@@ -1,0 +1,34 @@
+# A vending machine with states, coins and change
+COINS :: [200, 100, 50, 20, 10]
+model Product(name: text, price: int, count: int)
+model Machine:
+    products: {text: Product}
+    credit = 0
+    coins: {int: int} = {10 = 5, 20 = 5, 50 = 2}
+    insert(coin) =
+        if coin not in COINS: fail("{coin} is not a coin")
+        coins[coin] += 1
+        credit += coin
+    change(): [int] =
+        given := []
+        for coin in COINS:
+            while credit >= coin and coins.get(coin, 0) > 0:
+                credit -= coin
+                coins[coin] -= 1
+                given.add(coin)
+        given
+    buy(code): text =
+        if code not in products: fail("no product {code}")
+        product := products[code]
+        if product.count == 0: fail("{product.name} is sold out")
+        if credit < product.price: fail("{product.price - credit} cents missing")
+        credit -= product.price
+        product.count -= 1
+        "{product.name}, change {change()}"
+machine := Machine({A1 = Product("Water", 120, 1), B2 = Product("Nuts", 250, 3)})
+for step in ["100", "50", "A1", "200", "A1", "7", "100", "B2", "C3"]:
+    try:
+        if step[0].is_digit(): machine.insert(int(step))
+        else: print(machine.buy(step))
+    catch why: print("! {why}")
+print(machine.credit, machine.coins)

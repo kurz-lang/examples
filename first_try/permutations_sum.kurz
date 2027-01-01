@@ -1,0 +1,24 @@
+# Puzzles with letters: SEND + MORE = MONEY, solved by trying digits with checks on the way
+WORDS := ["SEND", "MORE"]
+RESULT := "MONEY"
+letters := (WORDS + [RESULT]).join("").characters().unique()
+weights := letters.map(letter => WORDS.sum(weight(it, letter)) - weight(RESULT, letter))
+weight(word, letter) =
+    total := 0
+    for c in word: total = total * 10 + (if c == letter: 1 else: 0)
+    total
+first := (WORDS + [RESULT]).map(it[0])
+solution := {}
+tries := 0
+solve(place, used: int, total): bool =
+    tries += 1
+    if place == letters.length: return total == 0
+    for digit in 0..9:
+        if used & 1 << digit != 0: continue
+        if digit == 0 and letters[place] in first: continue
+        solution[letters[place]] = digit
+        if solve(place + 1, used | 1 << digit, total + weights[place] * digit): return true
+    false
+if solve(0, 0, 0):
+    value(word) = int(word.characters().map(c => text(solution[c])).join(""))
+    print("{value("SEND")} + {value("MORE")} = {value("MONEY")}")

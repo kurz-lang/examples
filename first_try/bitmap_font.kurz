@@ -1,0 +1,21 @@
+# Writes words in big letters that are kept as numbers, a bit for each dot
+FONT :: {
+    "K" = [0b10001, 0b10010, 0b11100, 0b10010, 0b10001],
+    "U" = [0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
+    "R" = [0b11110, 0b10001, 0b11110, 0b10010, 0b10001],
+    "Z" = [0b11111, 0b00010, 0b00100, 0b01000, 0b11111]
+}
+show(word) =
+    for row in 0..4:
+        line := ""
+        for letter in word:
+            bits := FONT[letter][row]
+            for bit in 4..0 by -1: line += if bits >> bit & 1 == 1: "#" else: " "
+            line += "  "
+        print(line.replace_all(" +$", ""))
+show("KURZ")
+mirror(bits) =
+    result := 0
+    for i in 0..4: if bits & 1 << i != 0: result |= 1 << (4 - i)
+    result
+print(FONT["K"].map(mirror).map(b => "{b:05b}").join(" "))

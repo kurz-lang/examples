@@ -1,0 +1,36 @@
+# Takes the words of a command line apart: options with and without a value, and help
+model Option(name: text, short: text, help: text, takes_value = false)
+OPTIONS := [
+    Option("verbose", "v", "say more"),
+    Option("output", "o", "where to write", true),
+    Option("count", "n", "how often", true)
+]
+model Found:
+    options: {text: text} = {}
+    words: [text] = []
+find_option(word: text) =
+    for option in OPTIONS:
+        if word == "--" + option.name or word == "-" + option.short: return option
+    fail("unknown option {word}; use one of {OPTIONS.map("--{it.name}").join(", ")}")
+parse(words: [text]) =
+    found := Found()
+    i := 0
+    while i < words.length:
+        word := words[i]
+        if word.starts_with("-"):
+            value := word.after("=")
+            option := find_option(if word.has("="): word.before("=") else: word)
+            if option.takes_value and not word.has("="):
+                i++
+                if i >= words.length: fail("{word} needs a value")
+                value = words[i]
+            found.options[option.name] = if option.takes_value: value else: "yes"
+        else: found.words.add(word)
+        i++
+    found
+for line in ["build -v main.kurz --output=out.exe", "run -n 3 a b", "run --fast", "run -o"]:
+    try:
+        found := parse(line.split())
+        print(found.words.join(" "), found.options)
+    catch problem: print("mistake: {problem}")
+for o in OPTIONS: print("  -{o.short}, --{o.name:<10}{o.help}")

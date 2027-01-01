@@ -1,0 +1,29 @@
+# Noughts and crosses: the computer plays both sides perfectly, so nobody wins
+LINES :: [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+known := {}
+winner(board: text) =
+    for [a, b, c] in LINES:
+        if board[a] != "." and board[a] == board[b] == board[c]: return board[a]
+    if "." in board: "" else: "draw"
+put(board, i, sign) = board[..<i] + sign + board[i + 1..]
+other(sign) = if sign == "X": "O" else: "X"
+score(board: text, sign): int =
+    end := winner(board)
+    if end == "draw": return 0
+    if end: return if end == sign: 1 else: -1
+    key := board + sign
+    if key in known: return known[key]
+    best := -1
+    for i in 0..8:
+        if board[i] == ".": best = max(best, -score(put(board, i, sign), other(sign)))
+    known[key] = best
+    best
+board := "." * 9
+sign := "X"
+while winner(board) == "":
+    moves := (0..8).where(board[it] == ".")
+    move := moves.max(i => -score(put(board, i, sign), other(sign)))
+    board = put(board, move, sign)
+    sign = other(sign)
+for row in board.characters().chunks(3): print(row.join(" "))
+print(winner(board), known.length)

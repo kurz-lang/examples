@@ -1,0 +1,21 @@
+# Gives the seats of a parliament to parties by their votes, in two ways
+votes := {Red = 340000, Blue = 280000, Green = 160000, Gray = 60000}
+SEATS :: 7
+by_division(votes, seats) =
+    given := {}
+    for party in votes.keys(): given[party] = 0
+    for _ in 1..seats:
+        best := votes.keys().max(votes[it] / (given[it] + 1))
+        given[best] += 1
+    given
+by_rest(votes, seats) =
+    total := votes.values().sum()
+    exact := votes.map(it * seats / total)
+    given := exact.map(floor(it))
+    left := seats - given.values().sum()
+    for party in exact.keys().sort(given[it] - exact[it])[..<left]: given[party] += 1
+    given
+print("{"party":<8}{"votes":>9}{"div.":>6}{"rest":>6}")
+a := by_division(votes, SEATS)
+b := by_rest(votes, SEATS)
+for party, n in votes: print("{party:<8}{n:>9,}{a[party]:>6}{b[party]:>6}")

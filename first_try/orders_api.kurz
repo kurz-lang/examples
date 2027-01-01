@@ -1,0 +1,37 @@
+# An API for orders with checks, tested by a second program in the same file: kurz run orders_api.kurz test
+model Product:
+    name: text
+    price: float
+    stock = 0
+    check(price > 0)
+model Order:
+    product: int
+    count: int
+    done = false
+delete_file("orders.db")
+products := table("orders.db", Product)
+orders := table("orders.db", Order)
+products.add(Product("Tea", 3.5, 10))
+products.add(Product("Mug", 9, 1))
+
+make_order(request, order: Order) =
+    if not products.has(order.product): fail(404, "no such product")
+    product := products.get(order.product)
+    if order.count < 1: fail(422, "count must be at least 1")
+    if product.stock < order.count: fail(409, "only {product.stock} left")
+    product.stock -= order.count
+    products.save(product)
+    order.id = orders.add(order)
+    Response(201, to_json(order))
+
+report(request) =
+    total := 0.0
+    for order in orders.all(): total += products.get(order.product).price * order.count
+    {orders = orders.count(), total = total}
+
+serve(8078, {
+    "GET /products" = request => products.where("name like ? order by price", "%{request.query.get("q", "")}%")
+    "POST /orders" = make_order
+    "GET /orders/:id" = request => orders.get(request.id)
+    "GET /report" = report
+})

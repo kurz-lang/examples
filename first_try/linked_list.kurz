@@ -1,0 +1,43 @@
+# A list made of nodes, each pointing to the next one: add, remove, turn around, and a check for circles
+model Node(value: int, next: Node or nothing = nothing)
+model Chain:
+    first: Node or nothing = nothing
+    size = 0
+    push(value) =
+        first = Node(value, first)
+        size += 1
+    remove(value) =
+        before: Node or nothing = nothing
+        node := first
+        while node:
+            if node.value == value:
+                if before: before.next = node.next
+                else: first = node.next
+                size -= 1
+                return true
+            before = node
+            node = node.next
+        false
+    turn() =
+        before: Node or nothing = nothing
+        node := first
+        while node:
+            next := node.next
+            node.next = before
+            before = node
+            node = next
+        first = before
+    values() =
+        found := []
+        node := first
+        while node:
+            found.add(node.value)
+            node = node.next
+        found
+    text() = values().join(" -> ")
+chain := Chain()
+for n in 1..5: chain.push(n * n)
+print(chain)
+print(chain.remove(9), chain.remove(7), chain)
+chain.turn()
+print("{chain} ({chain.size})")

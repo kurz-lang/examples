@@ -1,0 +1,17 @@
+# Who owes whom after a trip: the fewest payments, in cents so that nothing gets lost
+paid := [("Ana", 12050, ["Ana", "Bo", "Cy"]), ("Bo", 3000, ["Ana", "Bo"]), ("Cy", 999, ["Ana", "Bo", "Cy", "Di"])]
+balance: {text: int} = {}
+for (who, amount, people) in paid:
+    balance[who] += amount
+    share, rest := amount // people.length, amount % people.length
+    for i, person in people: balance[person] -= share + (if i < rest: 1 else: 0)
+check(balance.values().sum() == 0)
+money(cents) = "{cents / 100:.2f}"
+for name, cents in balance: print("{name}: {cents / 100:+.2f}")
+while balance.values().any(it != 0):
+    from := balance.keys().min(balance[it])
+    to := balance.keys().max(balance[it])
+    amount := min(-balance[from], balance[to])
+    balance[from] += amount
+    balance[to] -= amount
+    print("{from} pays {to} {money(amount)}")

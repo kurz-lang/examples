@@ -1,0 +1,10 @@
+# Rows of cells after a rule from 0 to 255, each from the three cells above it
+draw(rule, width, rows) =
+    cells := [0] * width
+    cells[width // 2] = 1
+    for _ in 1..rows:
+        print(cells.map(if it == 1: "#" else: ".").join(""))
+        cells = cells.map((i, c) => rule >> (cells[(i - 1) % width] * 4 + c * 2 + cells[(i + 1) % width]) & 1)
+draw(90, 31, 8)
+print()
+draw(110, 31, 6)

@@ -1,0 +1,31 @@
+# Turns a small text with marks into HTML: headings, lists, bold, links and code
+SOURCE := """
+# Title
+
+Some *bold* text with a [link](https://kurz.dev) & more.
+
+- one
+- two `code`
+
+Last line.
+"""
+inline(line: text) =
+    line = escape_html(line)
+    line = line.replace_all("\*([^*]+)\*", "<b>$1</b>")
+    line = line.replace_all("`([^`]+)`", "<code>$1</code>")
+    line.replace_all("\[([^\]]+)\]\(([^)]+)\)", "<a href=\"$2\">$1</a>")
+html(source: text) =
+    out := []
+    in_list := false
+    for line in source.trim().lines() + [""]:
+        is_item := line.starts_with("- ")
+        if is_item and not in_list: out.add("<ul>")
+        if in_list and not is_item: out.add("</ul>")
+        in_list = is_item
+        if is_item: out.add("<li>{inline(line[2..])}</li>")
+        else if line.starts_with("#"):
+            level := line.find(" ")
+            out.add("<h{level}>{inline(line[level + 1..])}</h{level}>")
+        else if line: out.add("<p>{inline(line)}</p>")
+    out.join("\n")
+print(html(SOURCE))

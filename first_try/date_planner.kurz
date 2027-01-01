@@ -1,0 +1,20 @@
+# The next dates of things that repeat, and the days between them
+model Habit(name: text, first: Time, every: int, unit: text)
+habits := [
+    Habit("water plants", parse_time("2027-01-02"), 3, "days"),
+    Habit("pay rent", parse_time("2026-11-30"), 1, "months"),
+    Habit("dentist", parse_time("2026-08-15"), 6, "months"),
+]
+today := parse_time("2027-01-20")
+next_date(habit) =
+    date := habit.first
+    n := 0
+    while date < today:
+        n += habit.every
+        date = if habit.unit == "days": habit.first.add_days(n) else: habit.first.add_months(n)
+    date
+plans := habits.map(h => (next_date(h), h.name)).sort()
+for (date, name) in plans:
+    days := today.days_until(date)
+    print("{date.date()} {date.weekday():<9} in {days:>3} days: {name}")
+print(plans[-1][0].month_name(), plans[0][0] < plans[1][0])

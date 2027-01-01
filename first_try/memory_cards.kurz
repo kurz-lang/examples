@@ -1,0 +1,22 @@
+# The card game memory, played by a computer that forgets some of what it saw
+random_seed(3)
+cards := "AABBCCDDEEFF".characters().sort(random(1, 1000000))
+open := [false] * cards.length
+seen: {text: [int]} = {}
+turns := 0
+hidden() = (0..<cards.length).where(not open[it])
+pick(places) = places[random(0, places.length - 1)]
+while not open.all(it):
+    turns++
+    first := pick(hidden())
+    letter := cards[first]
+    known := seen.get(letter, []).where(p => p != first and not open[p])
+    second := if known: known[0] else: pick(hidden().where(it != first))
+    if cards[second] == letter:
+        open[first] = true
+        open[second] = true
+    else:
+        for place in [first, second]:
+            if random(1, 100) <= 70 and place not in seen.get(cards[place], []): seen[cards[place]].add(place)
+print("done after {turns} turns")
+print(cards.join(""))
