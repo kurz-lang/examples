@@ -1,0 +1,25 @@
+# Groups the lines of a log by hour and level, and finds the longest quiet time
+LOG := """
+2027-01-01 08:15:02 INFO started
+2027-01-01 08:47:10 WARN disk 81% full
+2027-01-01 09:02:44 ERROR no answer from db
+2027-01-01 09:02:59 ERROR no answer from db
+2027-01-01 11:30:00 INFO db is back
+"""
+model Entry(time: Time, level: text, message: text)
+entries := []
+for line in LOG.trim().lines():
+    parts := line.split(" ")
+    entries.add(Entry(parse_time("{parts[0]} {parts[1]}"), parts[2], parts[3..].join(" ")))
+for hour, group in entries.group(.time.hour):
+    levels := group.group(.level)
+    print("{hour:02}:00 {levels.map((level, found) => "{level} {found.length}").values().join(", ")}")
+longest := 0
+quiet := ""
+for i in 1..<entries.length:
+    gap := entries[i - 1].time.seconds_until(entries[i].time)
+    if gap > longest:
+        longest = gap
+        quiet = entries[i - 1].message
+print("longest pause: {longest / 60:.0f} minutes, after \"{quiet}\"")
+print(entries.where(.level == "ERROR").map(.message).unique())

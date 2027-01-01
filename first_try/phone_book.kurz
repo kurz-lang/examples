@@ -1,0 +1,20 @@
+# A phone book in a file: search, sort, and a check of the numbers
+model Person:
+    name: text
+    phone: text
+    tags: [text] = []
+    is_valid() = phone.matches("\+?\d[\d ]{6,}")
+people := [
+    Person("Ana Silva", "+55 11 9999 0000", ["work"]),
+    Person("Bo Li", "555-12", []),
+    Person("Cy Young", "0171 234567", ["family", "work"]),
+]
+write("phone_book.json", to_json(people))
+loaded := from_json(read("phone_book.json"), [Person])
+for person in loaded.sort(.name.split()[-1]):
+    print("{person.name:<12}{person.phone:>18}  {if person.is_valid(): "ok" else: "check!"}  {person.tags.join(",")}")
+find(words) = loaded.where(p => words.split().all(w => p.name.lower().has(w.lower())))
+print(find("an si").map(.name), find("zz"))
+tags := loaded.map(.tags).flat().unique().sort()
+for tag in tags: print(tag, loaded.where(p => tag in p.tags).map(p => p.name.before(" ")))
+delete_file("phone_book.json")

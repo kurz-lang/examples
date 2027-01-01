@@ -1,0 +1,16 @@
+# Small matrices: reading from text, multiplying, transposing, determinant
+parse(source: text) = source.split(";").map(row => row.split().map(float(it)))
+times(a, b) = a.map(row => (0..<b[0].length).map(j => (0..<row.length).sum(k => row[k] * b[k][j])))
+transposed(m) = (0..<m[0].length).map(j => m.map(row => row[j]))
+determinant(m: [[float]]): float =
+    if m.length == 1: return m[0][0]
+    total := 0.0
+    for j in 0..<m.length:
+        smaller := m[1..].map(row => row[..<j] + row[j + 1..])
+        total += (if j % 2 == 0: 1 else: -1) * m[0][j] * determinant(smaller)
+    total
+show(m) =
+    for row in m: print(row.map(x => "{x:>7.1f}").join(""))
+a := parse("1 2 3; 0 4 5; 1 0 6")
+show(times(a, transposed(a)))
+print(determinant(a))

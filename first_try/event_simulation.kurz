@@ -1,0 +1,34 @@
+# A shop with two tills: customers come at random, events run in the order of time
+model Event(time: float, kind: text, customer: int)
+model Random(state = 7):
+    next() =
+        state = (state * 1103515245 + 12345) % 2147483648
+        state / 2147483648
+dice := Random()
+events := []
+time := 0.0
+for i in 1..50:
+    time += dice.next() * 2
+    events.heap_push((time, i, "comes"))
+free := 2
+queue := []
+arrived := {}
+waits := []
+serve_next(now) =
+    if not queue or free == 0: return
+    customer := queue.pop(0)
+    free -= 1
+    waits.add(now - arrived[customer])
+    events.heap_push((now + 0.5 + dice.next() * 2, customer, "leaves"))
+longest := 0
+while events:
+    (now, customer, kind) := events.heap_pop()
+    if kind == "comes":
+        arrived[customer] = now
+        queue.add(customer)
+        longest = max(longest, queue.length)
+    else: free += 1
+    serve_next(now)
+print("served {waits.length}, longest queue {longest}")
+print("average wait {waits.average():.2f}, longest {waits.max():.2f}")
+print("no wait: {waits.count(it == 0)}")

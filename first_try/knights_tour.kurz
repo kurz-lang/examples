@@ -1,0 +1,14 @@
+# A tour of a knight over the whole board, always to the square with the fewest ways on
+N :: 6
+MOVES :: [(1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2)]
+board := (0..<N).map([0] * N)
+ways(r, c) = MOVES.map(m => (r + m[0], c + m[1])).where(p => 0 <= p[0] < N and 0 <= p[1] < N and board[p[0]][p[1]] == 0)
+place := (0, 0)
+for step in 1..N * N:
+    (r, c) := place
+    board[r][c] = step
+    next := ways(r, c)
+    if not next: break
+    place = next.min(p => ways(p[0], p[1]).length)
+for row in board: print(row.map("{it:>3}").join(""))
+print("complete:", board.flat().min() > 0)

@@ -1,0 +1,40 @@
+# Cells with numbers and formulas such as =A1+B2*2 or =SUM(A1:A3); finds circles
+cells := {
+    "A1" = "10", "A2" = "20", "A3" = "=A1+A2",
+    "B1" = "=SUM(A1:A3)", "B2" = "=B1/2-A1*3", "C1" = "=C2", "C2" = "=C1+1", "D1" = "=Z9+1"
+}
+known := {}
+busy := {}
+value_of(cell): float =
+    if cell in known: return known[cell]
+    if cell in busy: fail("circle through {cell}")
+    if cell not in cells: fail("{cell} is empty")
+    busy.add(cell)
+    content := cells[cell]
+    result := if content.starts_with("="): formula(content[1..]) else: float(content)
+    busy.remove(cell)
+    known[cell] = result
+    result
+formula(code): float =
+    for [from, to] in code.find_all("SUM\((\w+):(\w+)\)"):
+        total := 0.0
+        for row in int(from[1..])..int(to[1..]): total += value_of("{from[0]}{row}")
+        code = code.replace("SUM({from}:{to})", text(total))
+    total := 0.0
+    for part in code.replace("-", "+-").split("+"):
+        product := 1.0
+        if part.starts_with("-"):
+            product = -1.0
+            part = part[1..]
+        for i, factor in part.split("*"):
+            pieces := factor.split("/")
+            product *= number(pieces[0])
+            for piece in pieces[1..]: product /= number(piece)
+        total += product
+    total
+number(word): float = if word[0].is_letter(): value_of(word) else: float(word)
+for cell in cells.keys().sort():
+    try: print("{cell}: {value_of(cell)}")
+    catch problem:
+        print("{cell}: {problem}")
+        busy = {}

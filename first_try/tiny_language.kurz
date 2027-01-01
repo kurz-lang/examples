@@ -1,0 +1,95 @@
+# A small language: numbers, variables, if, while and print, turned into tokens, a tree, and run
+model Token(kind: text, value: text)
+model Tree:
+    Num(value: float)
+    Var(name: text)
+    Op(sign: text, left: Tree, right: Tree)
+    Set(name: text, value: Tree)
+    Show(value: Tree)
+    While(test: Tree, body: [Tree])
+    If(test: Tree, body: [Tree])
+
+tokens_of(source: text) =
+    found: [Token] = []
+    for word in source.find_all("\d+\.?\d*|\w+|[-+*/<>=\{}]"):
+        kind := if word[0].is_digit(): "number" else if word[0].is_letter(): "word" else: "sign"
+        found.add(Token(kind, word))
+    found
+
+model Parser:
+    tokens: [Token]
+    at = 0
+    peek() = if at < tokens.length: tokens[at].value else: ""
+    take() =
+        at += 1
+        tokens[at - 1]
+    need(value) =
+        if peek() != value: fail("expected {value}, but found {peek()}")
+        take()
+    block(): [Tree] =
+        need("{")
+        body: [Tree] = []
+        while peek() != "}": body.add(line())
+        need("}")
+        body
+    line(): Tree =
+        word := take().value
+        match word:
+            "print": Show(sum())
+            "while": While(compare(), block())
+            "if": If(compare(), block())
+            else:
+                need("=")
+                Set(word, sum())
+    compare(): Tree =
+        left := sum()
+        sign := take().value
+        Op(sign, left, sum())
+    sum(): Tree =
+        left := product()
+        while peek() in ["+", "-"]:
+            sign := take().value
+            left = Op(sign, left, product())
+        left
+    product(): Tree =
+        left := value()
+        while peek() in ["*", "/"]:
+            sign := take().value
+            left = Op(sign, left, value())
+        left
+    value(): Tree =
+        token := take()
+        if token.kind == "number": Num(float(token.value)) else: Var(token.value)
+
+variables: {text: float} = {}
+run(tree: Tree): float =
+    match tree:
+        Num(value): value
+        Var(name): variables.get(name, 0)
+        Op(sign, left, right):
+            a, b := run(left), run(right)
+            match sign:
+                "+": a + b
+                "-": a - b
+                "*": a * b
+                "/": a / b
+                "<": if a < b: 1 else: 0
+                ">": if a > b: 1 else: 0
+                else: fail("unknown sign {sign}")
+        Set(name, value):
+            variables[name] = run(value)
+            0
+        Show(value):
+            print(run(value))
+            0
+        While(test, body):
+            while run(test) != 0:
+                for line in body: run(line)
+            0
+        If(test, body):
+            if run(test) != 0:
+                for line in body: run(line)
+            0
+PROGRAM := "n = 1 total = 0 while n < 6 \{ total = total + n * n if total > 20 \{ print total } n = n + 1 } print total / 2"
+parser := Parser(tokens_of(PROGRAM))
+while parser.peek(): run(parser.line())

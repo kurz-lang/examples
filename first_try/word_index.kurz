@@ -1,0 +1,18 @@
+# Which words are on which lines of several files
+make_folder("texts")
+write("texts/one.txt", "The cat sat.
+A dog barked at the cat.
+Silence.")
+write("texts/two.txt", "No dog here
+only a Cat and a cat")
+index := {}
+for name in list_files("texts").sort():
+    for number, line in read("texts/{name}").lines():
+        for word in line.lower().words().unique():
+            if word.length > 2: index[word].add("{name.before(".")}:{number + 1}")
+for word, places in index.sort():
+    if places.length > 1: print("{word:<5} {places.join(" ")}")
+rarest := index.keys().where(index[it].length == 1).sort(-it.length, it)
+print(rarest[..<3])
+for name in list_files("texts"): delete_file("texts/{name}")
+delete_file("texts")

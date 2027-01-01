@@ -1,0 +1,36 @@
+# Rooms with doors, generated from a seed, drawn as text, with a check that all can be reached
+model Room(x: int, y: int, w: int, h: int):
+    middle() = (x + w // 2, y + h // 2)
+    overlaps(other: Room) = x <= other.x + other.w and other.x <= x + w and y <= other.y + other.h and other.y <= y + h
+W, H := 40, 14
+random_seed(5)
+rooms: [Room] = []
+for _ in 1..60:
+    w, h := random(3, 8), random(2, 4)
+    room := Room(random(1, W - w - 2), random(1, H - h - 2), w, h)
+    if not rooms.any(r => r.overlaps(room)): rooms.add(room)
+field := (1..H).map(["#"] * W)
+for room in rooms:
+    for y in room.y..<room.y + room.h:
+        for x in room.x..<room.x + room.w: field[y][x] = "."
+for i in 1..<rooms.length:
+    (x, y) := rooms[i - 1].middle()
+    (tx, ty) := rooms[i].middle()
+    while x != tx:
+        x += if tx > x: 1 else: -1
+        field[y][x] = "."
+    while y != ty:
+        y += if ty > y: 1 else: -1
+        field[y][x] = "."
+for row in field: print(row.join(""))
+start := rooms[0].middle()
+seen := {(start) = true}
+todo := [start]
+while todo:
+    (x, y) := todo.pop()
+    for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        next := (x + dx, y + dy)
+        if field[next[1]][next[0]] == "." and next not in seen:
+            seen[next] = true
+            todo.add(next)
+print(rooms.length > 3, rooms.all(r => r.middle() in seen))

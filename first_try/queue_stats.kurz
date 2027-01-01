@@ -1,0 +1,21 @@
+# A ring of the last values, with running statistics
+model Ring:
+    size: int
+    items: [float] = []
+    start = 0
+    total = 0.0
+    add(x) =
+        if items.length < size: items.add(x)
+        else:
+            total -= items[start]
+            items[start] = x
+            start = (start + 1) % size
+        total += x
+    average() = if items: total / items.length else: 0.0
+    in_order() = items[start..] + items[..<start]
+ring := Ring(4)
+for i, x in [3, 8, 1, 9, 4, 7, 7, 2]:
+    ring.add(x)
+    print("{i + 1}: {ring.in_order()} average {ring.average():.2f}")
+assert := ring.items.length == 4
+check(assert, "ring has the wrong size")

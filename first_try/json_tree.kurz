@@ -1,0 +1,72 @@
+# Reads JSON without a model and walks through it
+model Json:
+    Number(value: float)
+    Words(value: text)
+    Flag(value: bool)
+    Empty
+    Items(items: [Json])
+    Fields(fields: {text: Json})
+
+model Reader:
+    source: text
+    at = 0
+    skip() =
+        while at < source.length and source[at] in " \n\t": at += 1
+    value(): Json =
+        skip()
+        letter := source[at]
+        if letter == "{":
+            at += 1
+            fields: {text: Json} = {}
+            skip()
+            while source[at] != "}":
+                name := word()
+                skip()
+                at += 1
+                fields[name] = value()
+                skip()
+                if source[at] == ",": at += 1
+                skip()
+            at += 1
+            return Fields(fields)
+        if letter == "[":
+            at += 1
+            items: [Json] = []
+            skip()
+            while source[at] != "]":
+                items.add(value())
+                skip()
+                if source[at] == ",": at += 1
+                skip()
+            at += 1
+            return Items(items)
+        if letter == "\"": return Words(word())
+        for name, result in {"true" = Flag(true), "false" = Flag(false), "null" = Empty}:
+            if source[at..].starts_with(name):
+                at += name.length
+                return result
+        start := at
+        while at < source.length and source[at] in "+-.0123456789eE": at += 1
+        Number(float(source[start..<at]))
+    word() =
+        at += 1
+        start := at
+        while source[at] != "\"": at += 1
+        at += 1
+        source[start..<at - 1]
+
+depth(j: Json): int =
+    match j:
+        Items(items): 1 + (if items: items.map(depth).max() else: 0)
+        Fields(fields): 1 + (if fields: fields.values().map(depth).max() else: 0)
+        else: 0
+show(j: Json): text =
+    match j:
+        Number(n): "{n}"
+        Words(w): "'{w}'"
+        Flag(f): "{f}"
+        Empty: "null"
+        Items(items): "[" + items.map(show).join(" ") + "]"
+        Fields(fields): "(" + fields.map((name, j) => "{name}:{show(j)}").values().join(" ") + ")"
+tree := Reader("""\{"a": [1, 2.5, \{"b": null}], "c": "hi", "ok": true, "e": []}""").value()
+print(show(tree), depth(tree))

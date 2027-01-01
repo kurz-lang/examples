@@ -1,0 +1,20 @@
+# Statistics of a series: moving average, median, deviation and the best line through the points
+values := [12.5, 13.1, 12.9, 14.2, 15.0, 14.8, 16.1, 17.3, 16.9, 18.0]
+moving(xs, size) = (size..xs.length).map(i => xs[i - size..<i].average())
+median(xs) =
+    s := xs.sort()
+    n := s.length
+    if n % 2 == 1: s[n // 2] else: (s[n // 2 - 1] + s[n // 2]) / 2
+deviation(xs) =
+    m := xs.average()
+    sqrt(xs.sum(power(it - m, 2)) / xs.length)
+fit(xs, ys) =
+    mx, my := xs.average(), ys.average()
+    slope := zip(xs, ys).sum((x, y) => (x - mx) * (y - my)) / xs.sum(power(it - mx, 2))
+    return slope, my - slope * mx
+print(moving(values, 3).map("{it:.2f}").join(" "))
+print("median {median(values):.2f}, deviation {deviation(values):.3f}")
+slope, start := fit((0..<values.length).map(float(it)), values)
+print("y = {slope:.3f}x + {start:.3f}")
+low, high := values.min(), values.max()
+for v in values: print("{v:5.1f} {"#" * round((v - low) / (high - low) * 20)}")

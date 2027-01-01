@@ -1,0 +1,25 @@
+# Reads settings from JSON, fills in what is missing, and says what changed
+model Window(width = 800, height = 600, title = "Kurz")
+model Settings(window: Window = Window(), colors: {text: text} = {}, recent: [text] = [], volume = 0.5)
+
+first := from_json("""\{"window": \{"width": 1024}, "colors": \{"text": "#222"}, "recent": ["a.txt", "b.txt"]}""", Settings)
+second := from_json(to_json(first), Settings)
+check(first == second, "writing and reading must not change anything")
+second.window.title = "Notes"
+second.colors.back = "#fff"
+second.recent.insert(0, "c.txt")
+second.recent = second.recent[..<2]
+second.volume = 0.8
+
+changes := []
+if first.window != second.window: changes.add("window: {first.window.title} -> {second.window.title}")
+for name, color in second.colors:
+    if first.colors.get(name, "") != color: changes.add("color {name}: {color}")
+if first.recent != second.recent: changes.add("recent: {second.recent.join(", ")}")
+if first.volume != second.volume: changes.add("volume: {first.volume:.0%} -> {second.volume:.0%}")
+for change in changes: print(change)
+write("settings.json", to_json(second))
+print(read("settings.json").length, file_exists("settings.json"))
+delete_file("settings.json")
+try: from_json("""\{"volume": "loud"}""", Settings)
+catch problem: print(problem)

@@ -1,0 +1,21 @@
+# A to-do list for the command line, kept in a JSON file: add TEXT, done N, list
+model Task(text: text, done = false)
+FILE := "todo_command.json"
+run(words: [text]) =
+    tasks := from_json(read(FILE, "[]"), [Task])
+    match words[0]:
+        "add": tasks.add(Task(words[1..].join(" ")))
+        "done":
+            n := int(words[1])
+            if n < 1 or n > tasks.length: fail("there is no task {n}")
+            tasks[n - 1].done = true
+        "list":
+            for i, task in tasks: print("{i + 1}. [{if task.done: "x" else: " "}] {task.text}")
+        else: print("use: add TEXT, done N or list")
+    write(FILE, to_json(tasks))
+if arguments(): run(arguments())
+else:
+    for line in ["add buy milk", "add call Ana", "done 1", "list", "done 9", "help"]:
+        try: run(line.split())
+        catch problem: print("mistake: {problem}")
+    delete_file(FILE)

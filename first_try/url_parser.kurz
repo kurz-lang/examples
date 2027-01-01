@@ -1,0 +1,17 @@
+# Takes web addresses apart and puts them together again
+model Url(scheme: text, host: text, port: int, path: text, query: {text: text})
+parse_url(address: text): Url =
+    parts := address.match("^(\w+)://([^/:?]+)(?::(\d+))?([^?]*)(?:\?(.*))?$")
+    if not parts: fail("not an address: {address}")
+    scheme, host, port, path, rest := parts
+    query := {}
+    for pair in rest.split("&"):
+        if pair: query[pair.before("=")] = pair.after("=").replace("%20", " ")
+    usual := {http = 80, https = 443}.get(scheme, 0)
+    Url(scheme, host, if port: int(port) else: usual, if path: path else: "/", query)
+for address in ["https://kurz.dev/docs/start?lang=en&q=low%20level", "http://localhost:8080", "ftp:/wrong"]:
+    try:
+        url := parse_url(address)
+        print("{url.host} port {url.port} path {url.path}")
+        for name, value in url.query: print("  {name} = {value}")
+    catch problem: print(problem)

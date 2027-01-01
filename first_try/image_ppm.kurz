@@ -1,0 +1,15 @@
+# Draws a small picture, writes it as a file of bytes, and reads it again
+W :: 16
+H :: 8
+pixels := (0..<H).map(y => (0..<W).map(x => (x * 255 // (W - 1), y * 255 // (H - 1), (x ^ y) * 16)))
+data := "P6\n{W} {H}\n255\n".bytes()
+for row in pixels:
+    for (r, g, b) in row: data.add_all([r, g, b])
+write_bytes("picture.ppm", data)
+back := read_bytes("picture.ppm")
+print(back.length, back == data)
+header := back[..<12].map(char(it)).join("")
+print(header.lines()[1])
+gray := pixels.map(row => row.map(p => (p[0] * 3 + p[1] * 6 + p[2]) // 10))
+for row in gray: print(row.map(v => " .:-=+*#%@"[v * 9 // 255]).join(""))
+delete_file("picture.ppm")

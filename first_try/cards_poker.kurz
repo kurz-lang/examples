@@ -1,0 +1,25 @@
+# Names poker hands and sorts them from the best to the worst
+VALUES :: "23456789TJQKA"
+NAMES :: ["high card", "pair", "two pairs", "three of a kind", "straight", "flush", "full house", "four of a kind", "straight flush"]
+rank(hand: text) =
+    cards := hand.split()
+    numbers := cards.map(VALUES.find(it[0])).sort(-it)
+    counts := {}
+    for n in numbers: counts[n] += 1
+    groups := counts.keys().sort(-counts[it], -it)
+    sizes := groups.map(counts[it])
+    is_flush := cards.map(it[1]).unique().length == 1
+    is_straight := groups.length == 5 and numbers[0] - numbers[4] == 4
+    kind := if is_straight and is_flush: 8
+        else if sizes[0] == 4: 7
+        else if sizes[0] == 3 and sizes[1] == 2: 6
+        else if is_flush: 5
+        else if is_straight: 4
+        else if sizes[0] == 3: 3
+        else if sizes[0] == 2 and sizes[1] == 2: 2
+        else if sizes[0] == 2: 1
+        else: 0
+    return kind, groups
+hands := ["2H 3D 5S 9C KD", "2C 3H 4S 8C AH", "TH JH QH KH AH", "9S 9H 9D 4C 4S", "2H 2D 5S 5C KD", "4S 5S 6S 7D 8S", "AH AD 7C 7D AS"]
+ranked := hands.sort(rank(it)).reverse()
+for hand in ranked: print("{hand}  {NAMES[rank(hand)[0]]}")

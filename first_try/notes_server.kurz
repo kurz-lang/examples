@@ -1,0 +1,32 @@
+# Notes on a web page and as JSON. It tests itself with kurz test, and serves with kurz run
+model Note:
+    text: text
+    done = false
+
+notes := table("notes.db", Note)
+
+list_page(request) =
+    search := request.query.get("search", "")
+    rows := notes.where("text like ? order by id desc", "%{search}%").map(n => "<li class=\"{if n.done: "done" else: "open"}\">{escape_html(n.text)}</li>")
+    page("<h1>Notes</h1><form action=/notes method=post><input name=text><button>Add</button></form><ul>{rows.join("")}</ul>")
+
+add_note(request) =
+    words := request.form.get("text", "").trim()
+    if not words: fail(422, "a note needs text")
+    notes.add(Note(words))
+    redirect("/")
+
+finish(request) =
+    note := notes.get(request.id)
+    note.done = not note.done
+    notes.save(note)
+    note
+
+ROUTES := {
+    "GET /" = list_page
+    "POST /notes" = add_note
+    "POST /notes/:id/done" = finish
+    "GET /api/notes" = request => notes.all()
+    "DELETE /notes/:id" = request => notes.remove(request.id)
+}
+serve(8077, ROUTES)

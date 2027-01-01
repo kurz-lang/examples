@@ -1,0 +1,42 @@
+# A small library in a database: lending, returning, fines and a report
+model Book:
+    title: text
+    author: text
+    copies = 1
+model Loan:
+    book: int
+    member: text
+    day: int
+    returned = false
+
+delete_file("library.db")
+books := table("library.db", Book)
+loans := table("library.db", Loan)
+for (title, author, copies) in [("Emma", "Austen", 2), ("Ulysses", "Joyce", 1), ("Dune", "Herbert", 1)]: books.add(Book(title, author, copies))
+
+lend(title, member, day) =
+    found := books.where("title = ?", title)
+    if not found: fail("no book called {title}")
+    book := found[0]
+    out := loans.count("book = ? and returned = 0", book.id)
+    if out >= book.copies: fail("{title} is out")
+    loans.add(Loan(book.id, member, day))
+
+give_back(title, member, day) =
+    book := books.where("title = ?", title)[0]
+    loan := loans.where("book = ? and member = ? and returned = 0", book.id, member)[0]
+    loan.returned = true
+    loans.save(loan)
+    late := max(0, day - loan.day - 14)
+    late * 0.25
+
+for (title, member, day) in [("Dune", "Ana", 1), ("Emma", "Bo", 2), ("Dune", "Cy", 3), ("Emma", "Cy", 4), ("Emma", "Di", 5), ("Hamlet", "Di", 5)]:
+    try:
+        lend(title, member, day)
+        print("{member} has {title}")
+    catch problem: print("{member}: {problem}")
+print("Ana pays {give_back("Dune", "Ana", 21):.2f}")
+lend("Dune", "Cy", 22)
+model Busy(member: text, books: int)
+for row in loans.query(Busy, "select member, count(*) as books from Loan group by member order by books desc, member"): print("{row.member}: {row.books}")
+print(books.all().map(.title).sort())

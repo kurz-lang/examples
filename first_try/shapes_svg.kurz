@@ -1,0 +1,19 @@
+# Draws shapes as an SVG picture
+model Shape:
+    Circle(x: float, y: float, r: float)
+    Box(x: float, y: float, w: float, h: float)
+    Line(points: [(float, float)])
+area(s: Shape) =
+    match s:
+        Circle(_, _, r): PI * r * r
+        Box(_, _, w, h): w * h
+        Line: 0.0
+svg(s: Shape) =
+    match s:
+        Circle(x, y, r): "<circle cx='{x}' cy='{y}' r='{r}'/>"
+        Box(x, y, w, h): "<rect x='{x}' y='{y}' width='{w}' height='{h}'/>"
+        Line(points): "<polyline points='{points.map(p => "{p[0]},{p[1]}").join(" ")}'/>"
+shapes := [Circle(10, 10, 5), Box(0, 0, 20, 8), Line([(0, 0), (5, 9), (10, 0)])]
+print("<svg>{shapes.map(svg).join("")}</svg>")
+print("{shapes.sum(area):.2f}")
+print(shapes.max(area(it)))

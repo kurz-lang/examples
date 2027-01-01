@@ -1,0 +1,22 @@
+# Fills templates such as "Dear {name}" with values from a map, and reports what is missing
+TEMPLATE := """
+Dear \{name},
+your order of \{count} x \{item} costs \{total}.
+\{note}
+"""
+fill(template: text, values: {text: text}) =
+    missing := []
+    result := template
+    for name in template.find_all("\{(\w+)}").unique():
+        if name in values: result = result.replace("\{" + name + "}", values[name])
+        else: missing.add(name)
+    return result, missing
+orders := [
+    {name = "Ana", count = "3", item = "tea", total = "$7.50", note = "Thanks!"},
+    {name = "Bo", count = "1", item = "mug", total = "$9.00"},
+]
+for order in orders:
+    mail, missing := fill(TEMPLATE, order)
+    print(mail.trim())
+    if missing: print("missing: {missing.join(", ")}")
+    print("-" * 20)

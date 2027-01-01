@@ -1,0 +1,29 @@
+# Finds the blocks of a program in curly brackets and sets them in
+SOURCE := "int main()\{int i;for(i=0;i<3;i++)\{print(i);if(i>1)\{stop();}}return 0;}"
+indent := 0
+line := ""
+out := []
+inside := 0
+flush() =
+    if line.trim(): out.add("    " * indent + line.trim())
+    line = ""
+for c in SOURCE:
+    match c:
+        "{":
+            line += " {"
+            flush()
+            indent += 1
+        "}":
+            flush()
+            indent -= 1
+            line = "}"
+            flush()
+        "(", ")":
+            inside += if c == "(": 1 else: -1
+            line += c
+        ";":
+            line += c
+            if inside == 0: flush()
+        else: line += c
+for l in out: print(l)
+print(SOURCE.count("{"), SOURCE.count("{") == SOURCE.count("}"))

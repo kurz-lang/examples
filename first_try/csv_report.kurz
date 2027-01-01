@@ -1,0 +1,30 @@
+# Joins two CSV files and writes a third one
+write("people.csv", "id,name,city
+1,Ana,Oslo
+2,Bo,Lima
+3,\"Cy, Jr.\",Oslo
+")
+write("sales.csv", "person,amount
+1,10.50
+2,7
+1,4.25
+9,100
+3,20
+")
+people := read_csv("people.csv").by(.id)
+sums := {}
+unknown := 0
+for sale in read_csv("sales.csv"):
+    if sale.person in people: sums[sale.person] += float(sale.amount)
+    else: unknown++
+lines := ["name,city,total"]
+for id, total in sums.top(10):
+    person := people[id]
+    name := if person.name.has(","): "\"{person.name}\"" else: person.name
+    lines.add("{name},{person.city},{total:.2f}")
+write("report.csv", lines.join("\n"))
+for row in read_csv("report.csv"): print("{row.name:<10}{row.city:<6}{row.total:>8}")
+by_city := read_csv("report.csv").group(.city)
+for city, rows in by_city: print(city, rows.sum(float(it.total)))
+print("{unknown} sale without a person")
+for name in ["people.csv", "sales.csv", "report.csv"]: delete_file(name)

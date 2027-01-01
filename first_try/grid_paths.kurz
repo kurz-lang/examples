@@ -1,0 +1,38 @@
+# The cheapest way through a field of costs, from the top left to the bottom right
+FIELD := """
+1163751742
+1381373672
+2136511328
+3694931569
+7463417111
+1319128137
+1359912421
+3125421639
+1293138521
+2311944581"""
+cost := FIELD.trim().lines().map(line => line.characters().map(int(it)))
+size := cost.length
+far := {(0, 0) = 0}
+came := {}
+open := [(0, (0, 0))]
+goal := (size - 1, size - 1)
+while open:
+    (so_far, place) := open.heap_pop()
+    if place == goal: break
+    if so_far > far[place]: continue
+    (r, c) := place
+    for (dr, dc) in [(0, 1), (1, 0), (0, -1), (-1, 0)]:
+        next := (r + dr, c + dc)
+        if not (0 <= next[0] < size and 0 <= next[1] < size): continue
+        total := so_far + cost[next[0]][next[1]]
+        if next not in far or total < far[next]:
+            far[next] = total
+            came[next] = place
+            open.heap_push((total, next))
+print("cheapest: {far[goal]}")
+path := {(goal) = true}
+spot := goal
+while spot in came:
+    spot = came[spot]
+    path[spot] = true
+for r, row in cost: print(row.map((c, n) => if (r, c) in path: "{n}" else: ".").join(""))

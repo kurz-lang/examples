@@ -1,0 +1,43 @@
+# Shorter codes for letters that come often, and back again
+TEXT :: "she sells sea shells by the sea shore"
+model Node:
+    Leaf(letter: text)
+    Pair(left: Node, right: Node)
+heap := []
+counts := {}
+for c in TEXT: counts[c] += 1
+number := 0
+for c, n in counts.sort():
+    heap.heap_push((n, number, Leaf(c)))
+    number++
+while heap.length > 1:
+    (a, _, left) := heap.heap_pop()
+    (b, _, right) := heap.heap_pop()
+    heap.heap_push((a + b, number, Pair(left, right)))
+    number++
+codes := {}
+walk(node: Node, code) =
+    match node:
+        Leaf(letter): codes[letter] = code
+        Pair(left, right):
+            walk(left, code + "0")
+            walk(right, code + "1")
+root := heap[0][2]
+walk(root, "")
+coded := TEXT.characters().map(codes[it]).join("")
+decode(bits) =
+    result := ""
+    node := root
+    for bit in bits:
+        match node:
+            Pair(left, right): node = if bit == "0": left else: right
+            else: fail("a leaf has nothing below it")
+        match node:
+            Leaf(letter):
+                result += letter
+                node = root
+            else: continue
+    result
+print("{TEXT.length * 8} bits become {coded.length}")
+for c in codes.keys().sort(codes[it].length, it): print("'{c}' {codes[c]}")
+print(decode(coded) == TEXT)

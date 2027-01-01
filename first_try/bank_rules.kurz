@@ -1,0 +1,33 @@
+# Accounts with rules that must never be broken, and a history that can be undone
+model Account:
+    owner: text
+    balance = 0.0
+    check(balance >= 0, "{owner} has too little money")
+model Move(from: text, to: text, amount: float)
+model Bank:
+    accounts: {text: Account} = {}
+    history: [Move] = []
+    open(owner, amount = 0.0) =
+        if owner in accounts: fail("{owner} already has an account")
+        accounts[owner] = Account(owner, amount)
+    move(from, to, amount) =
+        for name in [from, to]:
+            if name not in accounts: fail("{name} has no account")
+        accounts[from].balance -= amount
+        accounts[to].balance += amount
+        history.add(Move(from, to, amount))
+    undo() =
+        last := history.pop()
+        move(last.to, last.from, last.amount)
+        history.pop()
+bank := Bank()
+bank.open("Ana", 100)
+bank.open("Bo")
+attempts := [() => bank.move("Ana", "Bo", 30), () => bank.move("Bo", "Ana", 50), () => bank.move("Ana", "Cy", 1), () => bank.open("Bo"), () => bank.undo()]
+for i, attempt in attempts:
+    try:
+        attempt()
+        print(i, "done")
+    catch problem: print(i, problem)
+for name, account in bank.accounts: print("{name}: {account.balance:.2f}")
+print(bank.history.length)
