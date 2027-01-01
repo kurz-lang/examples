@@ -1,0 +1,23 @@
+# Nim: take stones from one heap; the computer wins if it can, against a player that takes at random
+random_seed(7)
+heaps := [3, 5, 7]
+balance(heaps) =
+    total := 0
+    for n in heaps: total ^= n
+    total
+best_move(heaps: [int]) =
+    goal := balance(heaps)
+    for i, n in heaps:
+        if n ^ goal < n: return (i, n - (n ^ goal))
+    largest := (0..<heaps.length).max(heaps[it])
+    (largest, 1)
+random_move(heaps) =
+    i := (0..<heaps.length).where(heaps[it] > 0).sort(random(1, 1000))[0]
+    (i, random(1, heaps[i]))
+computer := true
+while heaps.sum() > 0:
+    (heap, count) := if computer: best_move(heaps) else: random_move(heaps)
+    heaps[heap] -= count
+    print("{if computer: "computer" else: "player":<9}takes {count} from heap {heap + 1}: {heaps}")
+    computer = not computer
+print("{if computer: "player" else: "computer"} took the last stone")

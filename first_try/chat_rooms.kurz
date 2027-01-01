@@ -1,0 +1,37 @@
+# Rooms with members, messages and rules: who may write, and what each one has not read yet
+model Message(from: text, body: text, number: int)
+model Room(name: text, owner: text):
+    members: [text] = []
+    banned: [text] = []
+    messages: [Message] = []
+    read: {text: int} = {}
+    join(user) =
+        if user in banned: fail("{user} may not join {name}")
+        if user not in members: members.add(user)
+        read[user] = messages.length
+    say(user, body) =
+        if user not in members: fail("{user} is not in {name}")
+        if body.trim() == "": fail("an empty message")
+        messages.add(Message(user, body.trim(), messages.length + 1))
+    ban(by, user) =
+        if by != owner: fail("only {owner} may do that")
+        members = members.where(it != user)
+        banned.add(user)
+    unread(user) =
+        new := messages[read.get(user, 0)..].where(it.from != user)
+        read[user] = messages.length
+        new
+room := Room("kurz", "ana")
+for user in ["ana", "bo", "cy"]: room.join(user)
+attempt(what) =
+    try: what()
+    catch why: print("! {why}")
+attempt(() => room.say("ana", "hello all"))
+attempt(() => room.say("bo", "  hi  "))
+attempt(() => room.say("dee", "let me in"))
+attempt(() => room.ban("bo", "cy"))
+attempt(() => room.ban("ana", "cy"))
+attempt(() => room.join("cy"))
+attempt(() => room.say("bo", " "))
+for m in room.unread("bo"): print("{m.number} {m.from}: {m.body}")
+print(room.unread("bo").length, room.unread("ana").map(.body), room.members)

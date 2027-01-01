@@ -1,0 +1,36 @@
+# Traffic lights at a crossing: each state knows how long it lasts and what comes next
+model Light: Red, RedYellow, Green, Yellow
+seconds(light) =
+    match light:
+        Red: 4
+        RedYellow: 1
+        Green: 3
+        Yellow: 1
+next(light): Light =
+    match light:
+        Red: RedYellow
+        RedYellow: Green
+        Green: Yellow
+        Yellow: Red
+sign(light) =
+    match light:
+        Red: "R"
+        RedYellow: "RY"
+        Green: "G"
+        Yellow: "Y"
+north := Red
+east := Green
+left := {north = seconds(north), east = seconds(east)}
+line := []
+for second in 1..12:
+    line.add("{sign(north)}/{sign(east)}")
+    check(not (north is Green and east is Green), "both are green!")
+    left["north"] -= 1
+    left["east"] -= 1
+    if left["north"] == 0:
+        north = next(north)
+        left["north"] = seconds(north)
+    if left["east"] == 0:
+        east = next(east)
+        left["east"] = seconds(east)
+print(line.join(" "))

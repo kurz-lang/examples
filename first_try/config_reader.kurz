@@ -1,0 +1,31 @@
+# Reads settings with sections, comments and types, and complains with the line number
+SOURCE := """
+# server
+name = Shop
+[web]
+port = 8080
+debug = yes
+ratio = 0.75
+[mail]
+hosts = a.example, b.example
+broken
+"""
+settings: {text: {text: text}} = {}
+problems := []
+section := "main"
+for i, line in SOURCE.trim().lines():
+    line = line.before("#").trim()
+    if not line: continue
+    if line.starts_with("[") and line.ends_with("]"): section = line[1..<-1]
+    else if line.has("="):
+        settings[section][line.before("=").trim()] = line.after("=").trim()
+    else: problems.add("line {i + 1}: expected name = value, but found \"{line}\"")
+get(path, other) =
+    section, key := path.split(".")
+    settings.get(section, {}).get(key, other)
+port := int(get("web.port", "80"))
+debug := get("web.debug", "no") in ["yes", "true", "on"]
+print(port + 1, debug, float(get("web.ratio", "1")) * 2, get("web.host", "localhost"))
+print(get("mail.hosts", "").split(",").map(.trim()))
+print(get("main.name", "?"), settings.keys())
+for p in problems: print(p)

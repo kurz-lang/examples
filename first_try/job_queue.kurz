@@ -1,0 +1,21 @@
+# Jobs that wait for other jobs: finds an order, runs what can run at the same time, and sees circles
+model Job(name: text, minutes: int, needs: [text] = [])
+plan(jobs: [Job]) =
+    done := {}
+    waiting := jobs
+    clock := 0
+    steps := []
+    while waiting:
+        ready := waiting.where(job => job.needs.all(it in done))
+        if not ready: fail("a circle: {waiting.map(.name).join(", ")}")
+        longest := ready.map(.minutes).max()
+        steps.add("{clock:>3} min: {ready.map(.name).sort().join(" + ")}")
+        clock += longest
+        for job in ready: done[job.name] = true
+        waiting = waiting.where(job => job.name not in done)
+    steps.add("{clock:>3} min: finished")
+    steps
+for line in plan([Job("test", 5, ["build"]), Job("fetch", 2), Job("build", 8, ["fetch", "tools"]), Job("tools", 3), Job("docs", 1, ["fetch"])]):
+    print(line)
+try: plan([Job("a", 1, ["b"]), Job("b", 1, ["a"]), Job("c", 1)])
+catch problem: print(problem)

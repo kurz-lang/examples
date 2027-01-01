@@ -63,7 +63,7 @@ Or [try them in the browser](https://codespaces.new/kurz-lang/examples) with Git
 
 ## Small programs of every kind
 
-[first_try/](first_try) has 76 that were written in one go, to see where the language gets in the way: a warehouse, a football league, a maze, poker hands, a small programming language, a JSON reader, Huffman codes, a spreadsheet, notes on a web page, a library in a database and more. Some need a Kurz newer than 0.0.21.
+[first_try/](first_try) has 87 that were written in one go, to see where the language gets in the way: a warehouse, a football league, a maze, poker hands, a small programming language, a JSON reader, Huffman codes, a spreadsheet, notes on a web page, a library in a database and more. Some need a Kurz newer than 0.0.21.
 
 ## For measuring speed
 

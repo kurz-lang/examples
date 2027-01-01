@@ -1,0 +1,14 @@
+# Counts words of several texts, and primes in several ranges, and puts the answers together
+TEXTS := ["the cat and the dog", "a dog and a bird", "the bird the cat the fish"]
+count(source: text): {text: int} =
+    counts := {}
+    for word in source.split(): counts[word] += 1
+    counts
+parts := TEXTS.map(count)
+total := {}
+for part in parts:
+    for word, n in part: total[word] += n
+for word, n in total.top(3): print("{word}: {n}")
+primes(from, to) = (from..to).count(n => n > 1 and (2..int(sqrt(n))).all(n % it != 0))
+ranges := (0..3).map(it * 5000)
+print(ranges.map(primes(it + 1, it + 5000)).sum())

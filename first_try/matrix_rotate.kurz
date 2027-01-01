@@ -1,0 +1,16 @@
+# Turns, flips and walks through a grid of numbers
+grid := (0..2).map(r => (0..3).map(c => r * 4 + c + 1))
+turned(grid) = (0..<grid[0].length).map(c => grid.reverse().map(row => row[c]))
+spiral(grid: [[int]]) =
+    found := []
+    rest := grid
+    while rest and rest[0]:
+        found.add_all(rest[0])
+        rest = if rest.length > 1: turned(turned(turned(rest[1..]))) else: []
+    found
+show(grid) = for row in grid: print(row.map("{it:>3}").join(""))
+show(grid)
+print("turned:")
+show(turned(grid))
+print(spiral(grid))
+print("sums:", grid.map(.sum()), turned(grid).map(.sum()))

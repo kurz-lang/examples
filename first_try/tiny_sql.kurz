@@ -1,0 +1,28 @@
+# Understands a few words of SQL for lists of maps: select, from, where, order by, limit
+tables := {
+    people = from_csv("name,age,city\nAna,31,Oslo\nBo,25,Rome\nCy,40,Oslo\nDi,19,Paris")
+}
+number_or(x: text, other) =
+    try: float(x)
+    catch: other
+compare(a, op, b) =
+    x, y := number_or(a, 0.0), number_or(b, 0.0)
+    if op == "=": a == b
+    elif op == "<": x < y
+    elif op == ">": x > y
+    else: fail("unknown sign {op}")
+query(sql) =
+    parts := sql.match("^select (.+?) from (\w+)(?: where (\w+) ?([=<>]) ?(\w+))?(?: order by (\w+))?(?: limit (\d+))?$")
+    if not parts: fail("cannot understand: {sql}")
+    columns, source, field, op, value, order, limit := parts
+    if source not in tables: fail("no table {source}")
+    rows := tables[source]
+    if field: rows = rows.where(compare(it[field], op, value))
+    if order: rows = rows.sort(it[order])
+    if limit: rows = rows[..<min(int(limit), rows.length)]
+    names := if columns == "*": tables[source][0].keys() else: columns.split(",").map(.trim())
+    rows.map(row => names.map(row[it]).join(" | "))
+for sql in ["select name, age from people where city = Oslo", "select * from people where age < 35 order by name limit 2", "select name from people order by age", "select x from pets", "drop people"]:
+    print("> {sql}")
+    try: for line in query(sql): print("  {line}")
+    catch problem: print("  ! {problem}")

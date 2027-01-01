@@ -1,0 +1,18 @@
+# Finds files with the same content in a folder and the folders in it
+make_folder("dup_test/inner")
+write("dup_test/a.txt", "same")
+write("dup_test/b.txt", "other")
+write("dup_test/inner/c.txt", "same")
+all_files(folder): [text] =
+    found := []
+    for name in list_files(folder).sort():
+        if name.ends_with("/"): found.add_all(all_files("{folder}/{name[..<-1]}"))
+        else: found.add("{folder}/{name}")
+    found
+files := all_files("dup_test")
+groups := files.group(read(it)).values().where(it.length > 1)
+for group in groups: print("same: {group.join(", ")}")
+print("could save {groups.sum(group => (group.length - 1) * read(group[0]).length)} bytes of {files.sum(read(it).length)}")
+for path in files: delete_file(path)
+delete_file("dup_test/inner")
+delete_file("dup_test")

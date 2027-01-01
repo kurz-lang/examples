@@ -1,0 +1,24 @@
+# Breaks a text into lines of a width, on the left, in the middle, or straight on both sides
+TEXT := "Kurz is a small language. It reads like a list of steps, and the compiler works out the types by itself."
+wrap(source, width) =
+    lines := []
+    line := ""
+    for word in source.split():
+        if line and line.length + 1 + word.length > width:
+            lines.add(line)
+            line = word
+        else: line += if line: " " + word else: word
+    if line: lines.add(line)
+    lines
+justify(line, width) =
+    words := line.split()
+    if words.length == 1: return line
+    gaps := words.length - 1
+    spaces := width - words.sum(.length)
+    result := ""
+    for i, word in words[..<-1]: result += word + " " * (spaces // gaps + (if i < spaces % gaps: 1 else: 0))
+    result + words[-1]
+for line in wrap(TEXT, 28): print("|{line:<28}|{line:^28}|")
+print()
+lines := wrap(TEXT, 28)
+for i, line in lines: print("|{if i < lines.length - 1: justify(line, 28) else: line:<28}|")
