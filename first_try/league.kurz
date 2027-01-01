@@ -1,0 +1,33 @@
+# A football league: a plan for every round, results and the table
+TEAMS :: ["Lions", "Bears", "Hawks", "Wolves", "Foxes", "Owls"]
+model Team(name, points = 0, scored = 0, against = 0):
+    difference() = scored - against
+
+rounds(names) =
+    teams := names.copy()
+    result := []
+    for r in 1..<teams.length:
+        half := teams.length // 2
+        result.add((0..<half).map((teams[it], teams[teams.length - 1 - it])))
+        teams = [teams[0], teams[-1]] + teams[1..<teams.length - 1]
+    result
+
+seed := 7
+next(limit) =
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    seed // 65536 % limit
+
+table := TEAMS.map(Team(it)).by(.name)
+for number, games in rounds(TEAMS):
+    print("Round {number + 1}")
+    for (home, away) in games:
+        a, b := next(5), next(4)
+        print("  {home} - {away}  {a}:{b}")
+        for (name, own, other) in [(home, a, b), (away, b, a)]:
+            team := table[name]
+            team.scored += own
+            team.against += other
+            team.points += if own > other: 3 elif own == other: 1 else: 0
+print("{"Team":<8}{"Pts":>4}{"Goals":>8}{"+/-":>5}")
+for team in table.values().sort(-.points, -.difference(), .name):
+    print("{team.name:<8}{team.points:>4}{"{team.scored}:{team.against}":>8}{team.difference():>+5}")

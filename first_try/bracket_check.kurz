@@ -1,0 +1,50 @@
+# Checks brackets, and turns sums into postfix form and a result
+PAIRS :: {")" = "(", "]" = "[", "}" = "\{"}
+POWER :: {"+" = 1, "-" = 1, "*" = 2, "/" = 2}
+
+first_problem(source) =
+    open := []
+    for i, letter in source:
+        if letter in "([\{": open.add((letter, i))
+        elif letter in PAIRS:
+            if not open or open[-1][0] != PAIRS[letter]: return i
+            open.pop()
+    if open: open[0][1] else: -1
+
+postfix(source) =
+    out, waiting := [], []
+    for token in source.find_all("\d+|[-+*/()]"):
+        if token.is_digit(): out.add(token)
+        elif token == "(": waiting.add(token)
+        elif token == ")":
+            while waiting[-1] != "(": out.add(waiting.pop())
+            waiting.pop()
+        else:
+            while waiting and waiting[-1] != "(" and POWER[waiting[-1]] >= POWER[token]: out.add(waiting.pop())
+            waiting.add(token)
+    out + waiting.reverse()
+
+apply(sign, a, b) =
+    match sign:
+        "+": a + b
+        "-": a - b
+        "*": a * b
+        else: a / b
+
+result(tokens) =
+    stack := []
+    for token in tokens:
+        if token.is_digit(): stack.add(float(token))
+        else:
+            b := stack.pop()
+            a := stack.pop()
+            stack.add(apply(token, a, b))
+    stack[0]
+
+for source in ["(1 + 2) * 3", "2 * (3 + 4) - 10 / 4", "(1 + [2)", "((7)", "100"]:
+    at := first_problem(source)
+    if at >= 0:
+        print("{source}: problem at {at}")
+        continue
+    tokens := postfix(source)
+    print("{source} = {result(tokens):.2f}  ({tokens.join(" ")})")

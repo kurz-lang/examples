@@ -1,0 +1,36 @@
+# A warehouse: stock moves, a low-stock report and the value per category
+model Product(name, category, price, stock = 0, minimum = 5)
+
+model Warehouse(products = {}, log = []):
+    add(product) =
+        if product.name in products: fail("{product.name} is already there")
+        products[product.name] = product
+    move(name, amount, reason) =
+        product := products[name]
+        check(product.stock + amount >= 0, "not enough {name}: {product.stock} left, {-amount} wanted")
+        product.stock += amount
+        log.add((name, amount, reason))
+    low() = products.values().where(it.stock < it.minimum).sort(.stock)
+    value_by_category() =
+        totals := {}
+        for product in products.values(): totals[product.category] += product.price * product.stock
+        totals
+
+house := Warehouse()
+for (name, category, price) in [("tea", "drinks", 2.5), ("coffee", "drinks", 6.0), ("bread", "food", 1.2), ("soap", "home", 0.9)]:
+    house.add(Product(name, category, price))
+orders := """tea +40 delivery
+coffee +12 delivery
+bread +3 bakery
+tea -15 shop
+coffee -20 shop
+soap +100 delivery
+soap -99 hotel"""
+for number, line in orders.lines():
+    parts := line.split()
+    try: house.move(parts[0], int(parts[1].replace("+", "")), parts[2])
+    catch problem: print("line {number + 1}: {problem}")
+for product in house.low(): print("{product.name:<8}{product.stock:>4} of {product.minimum}")
+for category, total in house.value_by_category().sort(): print("{category:<8}{total:>10,.2f}")
+by_reason := house.log.group(it[2])
+for reason, moves in by_reason: print(reason, moves.length, moves.sum(abs(it[1])))

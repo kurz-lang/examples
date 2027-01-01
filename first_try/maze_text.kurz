@@ -1,0 +1,30 @@
+# The shortest way through a maze that is drawn as text
+MAZE :: "#########
+#S..#...#
+#.#.#.#.#
+#.#...#E#
+#########"
+
+grid := MAZE.lines().map(.characters())
+find_mark(mark) =
+    for row, line in grid: for column, c in line: if c == mark: return (row, column)
+    fail("no {mark}")
+start, finish := find_mark("S"), find_mark("E")
+came_from := {(start) = start}
+queue := [start]
+while queue:
+    at := queue.pop(0)
+    if at == finish: break
+    for (down, right) in [(0, 1), (1, 0), (0, -1), (-1, 0)]:
+        next := (at[0] + down, at[1] + right)
+        if grid[next[0]][next[1]] != "#" and next not in came_from:
+            came_from[next] = at
+            queue.add(next)
+steps := 0
+at := finish
+while at != start:
+    if at != finish: grid[at[0]][at[1]] = "*"
+    at = came_from[at]
+    steps++
+print(grid.map(.join("")).join("\n"))
+print("{steps} steps")

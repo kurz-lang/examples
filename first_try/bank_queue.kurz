@@ -1,0 +1,29 @@
+# A bank with two counters: who waits how long
+model Customer(name, arrives, needs, starts = 0)
+model Event: Arrival(customer: Customer), Done(counter: int, customer: Customer)
+
+customers := [Customer("Ana", 0, 5), Customer("Ben", 1, 7), Customer("Cleo", 2, 1), Customer("Dan", 3, 4), Customer("Eve", 9, 2)]
+heap := []
+order := 0
+plan(time, event) =
+    heap.heap_push((time, order, event))
+    order += 1
+for c in customers: plan(c.arrives, Arrival(c))
+free := [1, 2]
+line := []
+while heap:
+    time, _, event := heap.heap_pop()
+    match event:
+        Arrival(c): line.add(c)
+        Done(counter, c):
+            free.add(counter)
+            print("{time:>3}: {c.name} leaves counter {counter}")
+    while free and line:
+        counter := free.sort()[0]
+        free = free.where(it != counter)
+        c := line.pop(0)
+        c.starts = time
+        print("{time:>3}: {c.name} goes to counter {counter} after {time - c.arrives}")
+        plan(time + c.needs, Done(counter, c))
+waits := customers.map(it.starts - it.arrives)
+print("average wait {waits.average():.1f}, longest {waits.max()}")

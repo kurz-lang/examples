@@ -61,6 +61,10 @@ Or [try them in the browser](https://codespaces.new/kurz-lang/examples) with Git
 
 [everyday/](everyday) has a to-do list, a sales report, a log summary, memberships and a link shortener.
 
+## Small programs of every kind
+
+[first_try/](first_try) has eleven: a warehouse, a football league, a maze, poker hands, derivatives of formulas, a cache, a text adventure and more. Some need a Kurz newer than 0.0.21.
+
 ## For measuring speed
 
 [more_random/](more_random) has small programs that compare the speed of Kurz from one version to the next, such as sorting, queens and edit distance.

@@ -1,0 +1,32 @@
+# Reads spending from text, and shows a month as a table and a chart
+DATA :: "2026-12-01,rent,850.00
+2026-12-02,food,43.20
+2026-12-05,train,12.50
+2026-12-05,food,18.75
+2026-12-19,gifts,120.00
+broken line
+2026-12-24,food,96.10
+2026-11-30,food,20.00"
+model Payment(day, kind, amount)
+
+read_payment(line) =
+    parts := line.split(",")
+    if parts.length != 3: fail("\"{line}\" needs 3 parts")
+    Payment(parse_time(parts[0]), parts[1], float(parts[2]))
+
+payments, problems := [], []
+for line in DATA.lines():
+    try: payments.add(read_payment(line))
+    catch problem: problems.add(problem)
+december := payments.where(it.day.month == 12)
+total := december.sum(.amount)
+print("{december.length} payments in December, {total:,.2f} together")
+for kind, group in december.group(.kind).sort():
+    amount := group.sum(.amount)
+    print("{kind:<7}{amount:>9.2f}{amount / total:>7.1%} {"*" * int(amount / total * 40)}")
+biggest := december.max(.amount)
+print("biggest: {biggest.kind} on {biggest.day.date()}")
+print("problems:", *problems)
+weeks := {}
+for p in december: weeks[(p.day.day - 1) // 7 + 1] += p.amount
+print(weeks.map("{it:.2f}"))

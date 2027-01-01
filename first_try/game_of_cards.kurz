@@ -1,0 +1,38 @@
+# Deals poker hands and names them
+SUITS :: ["clubs", "diamonds", "hearts", "spades"]
+model Card(rank, suit):
+    name() = "{if rank > 10: "JQKA"[rank - 11] else: text(rank)} of {suit}"
+
+seed := 2026
+next(limit) =
+    seed = seed * 48271 % 2147483647
+    seed % limit
+
+new_deck() =
+    deck := SUITS.map(suit => (2..14).map(Card(it, suit))).flat()
+    for i in deck.length - 1..1 by -1:
+        j := next(i + 1)
+        deck[i], deck[j] = deck[j], deck[i]
+    deck
+
+kind_of(hand) =
+    ranks := hand.map(.rank).sort()
+    counts := hand.group(.rank).values().map(.length).sort(-it)
+    is_flush := hand.all(it.suit == hand[0].suit)
+    is_straight := counts.length == 5 and ranks[4] - ranks[0] == 4
+    if is_flush and is_straight: "straight flush"
+    elif counts[0] == 4: "four of a kind"
+    elif counts[0] == 3 and counts[1] == 2: "full house"
+    elif is_flush: "flush"
+    elif is_straight: "straight"
+    elif counts[0] == 3: "three of a kind"
+    elif counts[0] == 2: if counts[1] == 2: "two pairs" else: "pair"
+    else: "high card"
+
+print(new_deck()[..<5].map(.name()).join(", "))
+seen := {}
+for i in 1..4000:
+    deck := new_deck()
+    for hand in deck[..<50].chunks(5): seen[kind_of(hand)] += 1
+total := seen.values().sum()
+for kind, count in seen.top(9): print("{kind:<16}{count:>7,}{count / total:>8.2%}")

@@ -1,0 +1,44 @@
+# A small adventure that plays itself from a list of commands
+model Room(name, about, exits = {}, things = [])
+model Player(room: Room, bag = [], moves = 0)
+
+hall := Room("hall", "A cold hall with a mirror.")
+kitchen := Room("kitchen", "It smells of soup.", things = ["spoon", "key"])
+cellar := Room("cellar", "Dark and dusty.", things = ["chest"])
+hall.exits.east = kitchen
+kitchen.exits.west = hall
+kitchen.exits.down = cellar
+cellar.exits.up = kitchen
+player := Player(hall)
+
+look() =
+    room := player.room
+    print("{room.name.upper()}: {room.about}")
+    if room.things: print("You see: {room.things.join(", ")}")
+    print("Exits: {room.exits.keys().sort().join(", ")}")
+
+run(command) =
+    words := command.split()
+    match words[0]:
+        "go":
+            if words[1] not in player.room.exits: return "You cannot go {words[1]}."
+            player.room = player.room.exits[words[1]]
+            player.moves++
+            look()
+            ""
+        "take":
+            things := player.room.things
+            at := things.find(words[1])
+            if at < 0: return "There is no {words[1]} here."
+            player.bag.add(things.pop(at))
+            "Taken: {words[1]}"
+        "open": if "key" in player.bag: "The {words[1]} is full of gold. You win!" else: "It is locked."
+        "bag": "You carry: {if player.bag: player.bag.join(", ") else: "nothing"}"
+        else: "I do not know \"{words[0]}\"."
+
+look()
+for command in ["bag", "go north", "go east", "take fork", "take key", "go down", "open chest", "dance"]:
+    print("> {command}")
+    answer := run(command)
+    if answer: print(answer)
+print("{player.moves} moves")

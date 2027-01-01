@@ -1,0 +1,15 @@
+# Statistics of a text: longest words, letter bars, and a rough reading time
+STORY :: "The old lighthouse keeper climbed the stairs every evening. He lit the lamp, and the lamp lit the sea.
+Ships passed in silence; nobody waved. One winter night the lamp went out, and every ship stopped to look for him."
+words := STORY.lower().find_all("\w+")
+letters := {}
+for c in STORY.lower():
+    if c.is_letter(): letters[c] += 1
+most := letters.values().max()
+for letter, count in letters.top(6):
+    bar := "#" * round(count / most * 30)
+    print("{letter} {bar} {count}")
+print("longest:", words.unique().sort(-it.length, it)[..<3].join(", "))
+sentences := STORY.replace_all("[.;]", "\n").lines().map(.trim()).where(it != "")
+average := words.length / sentences.length
+print("{words.length} words, {sentences.length} sentences, {average:.1f} words each, {words.length / 200 * 60:.0f} seconds")

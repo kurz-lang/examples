@@ -1,0 +1,56 @@
+# Derivatives of formulas, made simpler
+model Formula:
+    Num(value)
+    Var
+    Add(left: Formula, right: Formula)
+    Mul(left: Formula, right: Formula)
+    Pow(base: Formula, power)
+
+derive(f): Formula =
+    match f:
+        Num(_): Num(0)
+        Var: Num(1)
+        Add(a, b): Add(derive(a), derive(b))
+        Mul(a, b): Add(Mul(derive(a), b), Mul(a, derive(b)))
+        Pow(base, n): Mul(Mul(Num(n), Pow(base, n - 1)), derive(base))
+
+simplify(f): Formula =
+    match f:
+        Add(a, b):
+            x, y := simplify(a), simplify(b)
+            if x is Num and y is Num: return Num(x.value + y.value)
+            if x == Num(0): return y
+            if y == Num(0): return x
+            Add(x, y)
+        Mul(a, b):
+            x, y := simplify(a), simplify(b)
+            if x is Num and y is Num: return Num(x.value * y.value)
+            if x == Num(0) or y == Num(0): return Num(0)
+            if x == Num(1): return y
+            if y == Num(1): return x
+            Mul(x, y)
+        Pow(base, n): if n == 0: Num(1) elif n == 1: simplify(base) else: Pow(simplify(base), n)
+        else: f
+
+show(f): text =
+    match f:
+        Num(n): "{n}"
+        Var: "x"
+        Add(a, b): "({show(a)} + {show(b)})"
+        Mul(a, b): "{show(a)}*{show(b)}"
+        Pow(base, n): "{show(base)}^{n}"
+
+at(f, x): float =
+    match f:
+        Num(n): float(n)
+        Var: x
+        Add(a, b): at(a, x) + at(b, x)
+        Mul(a, b): at(a, x) * at(b, x)
+        Pow(base, n): power(at(base, x), n)
+
+formulas := [Add(Pow(Var, 3), Mul(Num(4), Var)), Mul(Add(Var, Num(1)), Add(Var, Num(2))), Pow(Add(Pow(Var, 2), Num(1)), 5)]
+for f in formulas:
+    slope := simplify(derive(f))
+    print("{show(f)}  ->  {show(slope)}  at 2: {at(slope, 2.0):.0f}")
+    step := 0.000001
+    check(abs((at(f, 2 + step) - at(f, 2 - step)) / (2 * step) - at(slope, 2.0)) < 0.1, "wrong slope")
