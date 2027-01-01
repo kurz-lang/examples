@@ -1,0 +1,17 @@
+# Counts letters, words and sentences, and how hard a text is to read
+TEXT := """It was a bright cold day in April, and the clocks were striking thirteen. Nobody looked up! Why would they?
+The street was quiet; only a dog barked."""
+words := TEXT.lower().words()
+sentences := TEXT.find_all("[^.!?]+[.!?]")
+syllables(word) = max(1, word.find_all("[aeiouy]+").length)
+letters := {}
+for c in TEXT.lower():
+    if c.is_letter(): letters[c] += 1
+print("{words.length} words, {sentences.length} sentences, {letters.values().sum()} letters")
+print("average word: {words.sum(.length) / words.length:.2f} letters")
+score := 206.835 - 1.015 * words.length / sentences.length - 84.6 * words.sum(syllables(it)) / words.length
+print("reading ease: {score:.1f} ({if score > 80: "easy" else if score > 50: "normal" else: "hard"})")
+for letter, n in letters.top(5): print("{letter} {"#" * n} {n / letters.values().sum():.1%}")
+longest := words.unique().sort(-it.length, it)[..<3]
+print("longest: {longest.join(", ")}")
+print(sentences.map(.trim()).map(s => s.split().length))

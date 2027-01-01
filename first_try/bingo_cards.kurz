@@ -1,0 +1,30 @@
+# Bingo: cards, numbers that are drawn, and who wins first
+random_seed(12)
+shuffled(items) =
+    result := items.copy()
+    for i in result.length - 1..1 by -1:
+        j := random(0, i)
+        result[i], result[j] = result[j], result[i]
+    result
+model Card:
+    name: text
+    rows: [[int]]
+    wins(drawn: {int: bool}) =
+        lines := rows + (0..<5).map(c => rows.map(row => row[c]))
+        lines.any(line => line.all(n => n in drawn or n == 0))
+make_card(name) =
+    columns := (0..4).map(c => shuffled((c * 15 + 1..c * 15 + 15).map(it))[..<5])
+    rows := (0..4).map(r => columns.map(column => column[r]))
+    rows[2][2] = 0
+    Card(name, rows)
+cards := ["Ana", "Bo", "Cy"].map(make_card(it))
+drawn: {int: bool} = {}
+winner := ""
+for n in shuffled((1..75).map(it)):
+    drawn.add(n)
+    for card in cards:
+        if winner == "" and card.wins(drawn): winner = card.name
+    if winner: break
+print("{winner} wins after {drawn.length} numbers")
+for row in cards.where(.name == winner)[0].rows:
+    print(row.map(n => if n == 0: "  * " else if n in drawn: "{n:3}!" else: "{n:3} ").join(""))

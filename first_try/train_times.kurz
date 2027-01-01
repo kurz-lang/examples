@@ -1,0 +1,28 @@
+# Connections between stations with changes, from a timetable, sorted by arrival
+model Train(from: text, to: text, leaves: text, arrives: text)
+TABLE := """
+Oslo   Lund    08:10 11:40
+Oslo   Malmo   09:00 13:05
+Lund   Copenhagen 12:00 12:45
+Lund   Copenhagen 11:45 12:30
+Malmo  Copenhagen 13:20 13:50
+"""
+minutes(clock) =
+    hours, rest := clock.split(":").map(int(it))
+    hours * 60 + rest
+shown(n) = "{n // 60:02}:{n % 60:02}"
+trains: [Train] = []
+for line in TABLE.trim().lines():
+    from, to, leaves, arrives := line.split()
+    trains.add(Train(from, to, leaves, arrives))
+routes(from, to, after, done: [Train]): [[Train]] =
+    found: [[Train]] = []
+    for train in trains:
+        if train.from != from or minutes(train.leaves) < after: continue
+        way := done + [train]
+        if train.to == to: found.add(way)
+        else: found.add_all(routes(train.to, to, minutes(train.arrives) + 5, way))
+    found
+for way in routes("Oslo", "Copenhagen", 0, []).sort(minutes(it[-1].arrives), it.length):
+    length := minutes(way[-1].arrives) - minutes(way[0].leaves)
+    print("{way[0].leaves} - {way[-1].arrives} ({shown(length)}) via {way[1..].map(.from).join(", ")}")
