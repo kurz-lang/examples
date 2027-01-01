@@ -1,0 +1,17 @@
+# Draws a curve between points as an SVG picture and as letters
+model Point(x: float, y: float):
+    mix(other: Point, t) = Point(x + (other.x - x) * t, y + (other.y - y) * t)
+curve(points: [Point], t): Point =
+    if points.length == 1: return points[0]
+    curve(zip(points[..<-1], points[1..]).map((a, b) => a.mix(b, t)), t)
+points := [Point(0, 0), Point(10, 18), Point(25, -6), Point(39, 9)]
+dots := (0..60).map(curve(points, it / 60))
+grid := (0..9).map([" "] * 40)
+for p in dots: grid[min(max(round(p.y), 0), 9)][round(p.x)] = "*"
+for row in grid.reverse(): print(row.join("").replace_all(" +$", ""))
+path := dots.map("{it.x:.1f},{it.y:.1f}").join(" ")
+svg := "<svg viewBox=\"0 0 40 10\"><polyline points=\"{path}\"/></svg>"
+print(svg.length, svg[..40])
+length := 0.0
+for i in 1..<dots.length: length += sqrt(power(dots[i].x - dots[i - 1].x, 2) + power(dots[i].y - dots[i - 1].y, 2))
+print("{length:.2f}")

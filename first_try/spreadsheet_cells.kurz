@@ -1,0 +1,36 @@
+# A small spreadsheet: cells hold numbers or formulas with other cells in them
+cells: {text: text} = {A1 = "12", A2 = "30", A3 = "=A1+A2*2", B1 = "=(A3-A1)/4", B2 = "=sum(A1:A3)", C1 = "=C2", C2 = "=C1", D1 = "=D9+1"}
+model Reader(tokens: [text], open: [text], i = 0):
+    peek() = if i < tokens.length: tokens[i] else: ""
+    take() =
+        i++
+        tokens[i - 1]
+    sum(): float =
+        total := product()
+        while peek() in ["+", "-"]: total += if take() == "+": product() else: -product()
+        total
+    product(): float =
+        total := part()
+        while peek() in ["*", "/"]: if take() == "*": total *= part() else: total /= part()
+        total
+    part(): float =
+        token := take()
+        if token == "(":
+            inside := sum()
+            take()
+            return inside
+        if token == "sum":
+            take()
+            from, _, to := take(), take(), take()
+            take()
+            return (int(from[1..])..int(to[1..])).sum(row => value("{from[0]}{row}", open))
+        if token[0].is_letter(): value(token, open) else: float(token)
+value(name: text, open: [text]): float =
+    if name in open: fail("{name} needs itself")
+    if name not in cells: fail("{name} is empty")
+    source := cells[name]
+    if source[0] != "=": return float(source)
+    Reader(source[1..].find_all("[A-Z]\d+|sum|\d+\.?\d*|[-+*/():]"), open + [name]).sum()
+for name in cells.keys():
+    try: print("{name} = {value(name, [])}")
+    catch problem: print("{name}: {problem}")

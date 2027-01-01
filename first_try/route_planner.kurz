@@ -1,0 +1,27 @@
+# The fastest way between two stations, with the time that changing trains takes
+LINKS := [
+    ("red", "North", "Center", 4), ("red", "Center", "South", 5),
+    ("blue", "West", "Center", 3), ("blue", "Center", "East", 7),
+    ("green", "North", "East", 15), ("green", "East", "South", 2)
+]
+CHANGE :: 3
+roads: {text: [(text, text, int)]} = {}
+for (line, a, b, minutes) in LINKS:
+    roads[a].add((line, b, minutes))
+    roads[b].add((line, a, minutes))
+route(from, to) =
+    queue := [(0, from, "", [from])]
+    seen := {}
+    while queue:
+        (time, place, line, way) := queue.heap_pop()
+        if place == to: return (time, way)
+        if (place, line) in seen: continue
+        seen[(place, line)] = true
+        for (next_line, next, minutes) in roads[place]:
+            extra := if line != "" and line != next_line: CHANGE else: 0
+            queue.heap_push((time + minutes + extra, next, next_line, way + ["{next_line} to {next}"]))
+    fail("no way from {from} to {to}")
+(time, way) := route("North", "East")
+print("{time} minutes: {way.join(", ")}")
+(time, way) = route("West", "South")
+print("{time} minutes: {way.join(", ")}")

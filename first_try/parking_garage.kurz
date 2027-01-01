@@ -1,0 +1,31 @@
+# A garage with places of three sizes, tickets, and prices for each started hour
+model Ticket(plate: text, place: int, from: Time)
+model Garage:
+    sizes: [text]
+    tickets: {text: Ticket} = {}
+    earned = 0.0
+    enter(plate, size, time) =
+        if plate in tickets: fail("{plate} is already inside")
+        order := ["small", "middle", "large"]
+        taken := tickets.values().map(.place)
+        for wanted in order[order.find(size)..]:
+            for i, s in sizes:
+                if s == wanted and i not in taken:
+                    tickets[plate] = Ticket(plate, i, time)
+                    return i
+        fail("no place for {plate}")
+    leave(plate, time) =
+        if plate not in tickets: fail("{plate} is not here")
+        ticket := tickets[plate]
+        tickets.remove(plate)
+        hours := ceil(ticket.from.seconds_until(time) / 3600)
+        price := min(hours * 2.5, 15)
+        earned += price
+        price
+start := parse_time("2027-01-04 08:00")
+garage := Garage(["small", "small", "middle", "large"])
+for (plate, size) in [("A1", "small"), ("B2", "large"), ("C3", "small"), ("D4", "small"), ("E5", "middle"), ("A1", "small")]:
+    try: print("{plate} on place {garage.enter(plate, size, start)}")
+    catch why: print(why)
+print(garage.leave("A1", start.add_minutes(61)), garage.leave("B2", start.add_hours(30)))
+print("earned {garage.earned:.2f}, {garage.tickets.length} cars left")

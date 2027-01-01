@@ -1,0 +1,22 @@
+# Counts requests in a server log: by status, the slowest paths, and the share of errors
+LOG := """
+10.0.0.1 - [04/Jan/2027:10:00:01] "GET /home HTTP/1.1" 200 12ms
+10.0.0.2 - [04/Jan/2027:10:00:02] "GET /api/users HTTP/1.1" 200 110ms
+10.0.0.1 - [04/Jan/2027:10:00:02] "POST /api/users HTTP/1.1" 500 320ms
+garbage here
+10.0.0.3 - [04/Jan/2027:10:00:05] "GET /home HTTP/1.1" 304 3ms
+10.0.0.2 - [04/Jan/2027:10:00:09] "GET /api/orders HTTP/1.1" 404 9ms
+"""
+model Request(ip: text, method: text, path: text, status: int, ms: int)
+requests := []
+skipped := 0
+for line in LOG.trim().lines():
+    parts := line.match("^(\S+) - \[[^\]]+\] \"(\w+) (\S+) [^\"]+\" (\d{3}) (\d+)ms$")
+    if parts: requests.add(Request(parts[0], parts[1], parts[2], int(parts[3]), int(parts[4])))
+    else: skipped += 1
+print("{requests.length} requests, {skipped} skipped")
+for status, group in requests.group(.status).sort(): print("  {status}: {"#" * group.length} {group.length}")
+slow := requests.group(.path).map(group => group.sum(.ms) / group.length)
+for path, ms in slow.top(2): print("{path:<14}{ms:>8.1f} ms")
+errors := requests.count(.status >= 400)
+print("errors: {errors / requests.length:.0%}, visitors: {requests.map(.ip).unique().length}")

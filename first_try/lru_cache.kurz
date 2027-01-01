@@ -1,55 +1,24 @@
-# A cache that forgets what was used longest ago, tested against a simple version
-model Entry(key, value, before: Entry = nothing, after: Entry = nothing)
-model Cache(room, entries = {}, newest: Entry = nothing, oldest: Entry = nothing, hits = 0, misses = 0):
-    unlink(entry) =
-        if entry.before: entry.before.after = entry.after
-        else: oldest = entry.after
-        if entry.after: entry.after.before = entry.before
-        else: newest = entry.before
-        entry.before = nothing
-        entry.after = nothing
-    link(entry) =
-        entry.before = newest
-        if newest: newest.after = entry
-        newest = entry
-        if not oldest: oldest = entry
-    get(key) =
-        if key not in entries:
-            misses++
-            return -1
-        hits++
-        entry := entries[key]
-        unlink(entry)
-        link(entry)
-        entry.value
-    put(key, value) =
-        if key in entries: unlink(entries[key])
-        elif entries.length == room:
-            last := oldest
-            entries.remove(last.key)
-            unlink(last)
-        entry := Entry(key, value)
-        entries[key] = entry
-        link(entry)
-
-cache := Cache(50)
-simple := []
-seed := 1
-next(limit) =
-    seed = seed * 48271 % 2147483647
-    seed % limit
-for i in 1..50000:
-    key := next(80)
-    place := simple.where(it[0] == key)
-    if next(3) == 0:
-        cache.put(key, i)
-        simple = simple.where(it[0] != key)
-        simple.add((key, i))
-        if simple.length > 50: simple = simple[1..]
-    else:
-        wanted := -1
-        if place:
-            wanted = place[0][1]
-            simple = simple.where(it[0] != key) + place
-        check(cache.get(key) == wanted, "different at step {i}")
-print("{cache.hits} hits, {cache.misses} misses, {cache.hits / (cache.hits + cache.misses):.1%}")
+# A store that keeps the newest few values and forgets what was not used for the longest time
+model Cache(size: int):
+    values: {text: int} = {}
+    order: [text] = []
+    hits = 0
+    misses = 0
+    get(key, make) =
+        if key in values:
+            hits += 1
+            order = order.where(it != key)
+        else:
+            misses += 1
+            if values.length == size: values.remove(order.pop(0))
+            values[key] = make(key)
+        order.add(key)
+        values[key]
+cache := Cache(3)
+made := []
+work(key) =
+    made.add(key)
+    key.length * 10
+for key in "a bb a ccc dddd a bb ccc".split(): cache.get(key, work)
+print(made.join(" "))
+print("{cache.hits} hits, {cache.misses} misses, kept: {cache.order}")

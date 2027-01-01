@@ -1,0 +1,26 @@
+# Guesses a secret word: green for the right place, yellow for another place, and keeps the words that still fit
+WORDS := "crane slate pilot mount ghost flame brick jumpy wharf dozen vivid exact angle eagle".split()
+colors(guess: text, secret: text) =
+    marks := ["."] * 5
+    left := {}
+    for i in 0..4:
+        if guess[i] == secret[i]: marks[i] = "G"
+        else: left[secret[i]] += 1
+    for i in 0..4:
+        if marks[i] == "." and left.get(guess[i], 0) > 0:
+            marks[i] = "y"
+            left[guess[i]] -= 1
+    marks.join("")
+best_guess(words) = words.min(guess => words.group(colors(guess, it)).values().map(.length).max())
+solve(secret) =
+    fits := WORDS
+    steps := []
+    while true:
+        guess := best_guess(fits)
+        marks := colors(guess, secret)
+        steps.add("{guess} {marks}")
+        if marks == "GGGGG": return steps
+        fits = fits.where(colors(guess, it) == marks)
+print(colors("eagle", "angle"), colors("geese", "eagle"))
+print(solve("eagle").join(", "))
+print("most guesses: {WORDS.map(solve(it).length).max()}")

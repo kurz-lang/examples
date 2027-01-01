@@ -1,0 +1,31 @@
+# Short codes for common letters: builds the tree, packs a text into bits and reads it back
+model Tree(count: int, letter = "", left: Tree or nothing = nothing, right: Tree or nothing = nothing)
+build(source: text): Tree =
+    trees := source.characters().group(it).map((letter, all) => Tree(all.length, letter)).values()
+    while trees.length > 1:
+        trees = trees.sort((a) => (a.count, a.letter))
+        a, b := trees.pop(0), trees.pop(0)
+        trees.add(Tree(a.count + b.count, "", a, b))
+    trees[0]
+codes: {text: text} = {}
+walk(tree: Tree, code) =
+    if tree.letter: codes[tree.letter] = code
+    else:
+        walk(tree.left, code + "0")
+        walk(tree.right, code + "1")
+SOURCE := "she sells sea shells"
+tree := build(SOURCE)
+walk(tree, "")
+packed := SOURCE.characters().map(codes[it]).join("")
+unpack(bits) =
+    out := ""
+    node := tree
+    for bit in bits:
+        node = if bit == "0": node.left else: node.right
+        if node.letter:
+            out += node.letter
+            node = tree
+    out
+print("{SOURCE.length * 8} bits become {packed.length}")
+print(unpack(packed) == SOURCE)
+for letter, code in codes: if code.length <= 2: print("{letter}: {code}")

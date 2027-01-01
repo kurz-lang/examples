@@ -1,0 +1,29 @@
+# Joins two tables of text on a shared column, and writes the result sorted
+PEOPLE := """
+id,name,city
+1,Ana,Oslo
+2,Bo,Rome
+3,Cy,Oslo
+"""
+ORDERS := """
+person,item,price
+1,pen,2.5
+3,"book, used",7
+1,ink,4.25
+9,cup,3
+"""
+people := from_csv(PEOPLE.trim())
+orders := from_csv(ORDERS.trim())
+names := {}
+for row in people: names[row.id] = (row.name, row.city)
+lines := [["name", "city", "item", "price"]]
+for order in orders:
+    person := order.person
+    if person not in names:
+        print("nobody has the number {person}")
+        continue
+    (name, city) := names[person]
+    lines.add([name, city, order.item, "{float(order.price):.2f}"])
+lines = lines[..<1] + lines[1..].sort(row => (row[0], -float(row[3])))
+widths := (0..3).map(i => lines.map(it[i].length).max())
+for line in lines: print((0..3).map(i => "{line[i]:<{widths[i]}}").join(" | "))
