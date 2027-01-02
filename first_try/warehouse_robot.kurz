@@ -1,0 +1,31 @@
+# A robot pushes boxes in a warehouse, and the places of the boxes are added up
+MAP := """
+#########
+#..O.O..#
+#.@O....#
+#..O.#..#
+#.......#
+#########
+"""
+MOVES := ">>v<^^>vv<"
+STEPS :: {">" = (0, 1), "<" = (0, -1), "^" = (-1, 0), "v" = (1, 0)}
+grid := MAP.trim().lines().map(.characters())
+find_robot() =
+    for r, row in grid:
+        for c, sign in row: if sign == "@": return (r, c)
+    fail("no robot")
+(r, c) := find_robot()
+for move in MOVES:
+    (dr, dc) := STEPS[move]
+    n := 1
+    while grid[r + dr * n][c + dc * n] == "O": n++
+    if grid[r + dr * n][c + dc * n] == "#": continue
+    if n > 1: grid[r + dr * n][c + dc * n] = "O"
+    grid[r][c] = "."
+    r += dr
+    c += dc
+    grid[r][c] = "@"
+for row in grid: print(row.join(""))
+total := 0
+for y, row in grid: for x, sign in row: if sign == "O": total += 100 * y + x
+print(total)

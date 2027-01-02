@@ -1,0 +1,25 @@
+# A ring buffer in raw memory, with a check at the ends; shows the unsafe block
+SIZE :: 4
+model Ring(start = 0, count = 0):
+    push(memory: pointer int, value) =
+        if count == SIZE: return false
+        unsafe:
+            memory[(start + count) % SIZE] = value
+        count += 1
+        true
+    pop(memory: pointer int) =
+        if count == 0: fail("empty")
+        value := 0
+        unsafe:
+            value = memory[start]
+        start = (start + 1) % SIZE
+        count -= 1
+        value
+unsafe:
+    memory := reserve(SIZE)
+    ring := Ring()
+    print((1..5).map(ring.push(memory, it * 10)))
+    print(ring.pop(memory), ring.pop(memory))
+    print(ring.push(memory, 60), ring.push(memory, 70))
+    while ring.count > 0: print(ring.pop(memory))
+    free(memory)

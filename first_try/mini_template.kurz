@@ -1,0 +1,38 @@
+# Fills a template: names, loops over lists, and parts that are only there if something is set
+fill(template: text, data: {text: text}, lists: {text: [text]}) =
+    out := []
+    lines := template.trim().lines()
+    i := 0
+    while i < lines.length:
+        line := lines[i]
+        loop := line.match("^@for (\w+)$")
+        test := line.match("^@if (\w+)$")
+        if loop or test:
+            end := i + 1
+            while lines[end] != "@end": end++
+            inside := lines[i + 1..<end]
+            if loop:
+                for item in lists.get(loop[0], []):
+                    for part in inside: out.add(part.replace("$item", item))
+            else if data.get(test[0], "") != "": out.add_all(inside)
+            i = end + 1
+            continue
+        out.add(line)
+        i++
+    result := out.join("\n")
+    for key, value in data: result = result.replace("$" + key, value)
+    result
+TEMPLATE := """
+Dear $name,
+@if code
+your code is $code.
+@end
+you ordered:
+@for things
+- $item
+@end
+Bye
+"""
+print(fill(TEMPLATE, {name = "Ana", code = "X1"}, {things = ["tea", "cup"]}))
+print("---")
+print(fill(TEMPLATE, {name = "Bo"}, {}))

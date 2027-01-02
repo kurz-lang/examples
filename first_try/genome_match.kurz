@@ -1,0 +1,26 @@
+# Compares two strands: the best way to line them up, with gaps, shown in three lines
+align(a: text, b: text, gap = -2) =
+    scores := (0..a.length).map(i => (0..b.length).map(j => if i == 0: j * gap else if j == 0: i * gap else: 0))
+    fits(x, y) = if x == y: 1 else: -1
+    for i in 1..a.length:
+        for j in 1..b.length:
+            scores[i][j] = max(scores[i - 1][j - 1] + fits(a[i - 1], b[j - 1]), scores[i - 1][j] + gap, scores[i][j - 1] + gap)
+    top, middle, low := "", "", ""
+    i, j := a.length, b.length
+    while i > 0 or j > 0:
+        if i > 0 and j > 0 and scores[i][j] == scores[i - 1][j - 1] + fits(a[i - 1], b[j - 1]):
+            top = a[i - 1] + top
+            low = b[j - 1] + low
+            middle = (if a[i - 1] == b[j - 1]: "|" else: ".") + middle
+            i--
+            j--
+        else if i > 0 and scores[i][j] == scores[i - 1][j] + gap:
+            top, middle, low = a[i - 1] + top, " " + middle, "-" + low
+            i--
+        else:
+            top, middle, low = "-" + top, " " + middle, b[j - 1] + low
+            j--
+    (scores[a.length][b.length], [top, middle, low])
+(score, lines) := align("GATTACA", "GCATGCA")
+print(score)
+for line in lines: print(line)

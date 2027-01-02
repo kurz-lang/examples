@@ -1,0 +1,24 @@
+# Suggests words for their first letters, the most used first
+model Node:
+    next: {text: Node} = {}
+    count = 0
+root := Node()
+add(word) =
+    node := root
+    for letter in word:
+        if letter not in node.next: node.next[letter] = Node()
+        node = node.next[letter]
+    node.count += 1
+collect(node: Node, word, found: [(text, int)]) =
+    if node.count > 0: found.add((word, node.count))
+    for letter, child in node.next: collect(child, word + letter, found)
+suggest(start, limit = 3) =
+    node := root
+    for letter in start:
+        if letter not in node.next: return []
+        node = node.next[letter]
+    found := []
+    collect(node, start, found)
+    found.sort((word, n) => (-n, word)).map((word, n) => word)[..<min(limit, found.length)]
+for word in "the then the there they this that the they tree try the three".split(): add(word)
+for start in ["the", "t", "tr", "x"]: print("{start}: {suggest(start)}")

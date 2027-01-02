@@ -1,0 +1,48 @@
+# Simplifies formulas with one letter and finds their slope
+model Term:
+    Num(value: int)
+    Letter
+    Add(a: Term, b: Term)
+    Mul(a: Term, b: Term)
+    Pow(a: Term, n: int)
+simple(term: Term): Term =
+    match term:
+        Add(a, b):
+            x, y := simple(a), simple(b)
+            if x is Num and y is Num: return Num(x.value + y.value)
+            if x == Num(0): return y
+            if y == Num(0): return x
+            Add(x, y)
+        Mul(a, b):
+            x, y := simple(a), simple(b)
+            if x is Num and y is Num: return Num(x.value * y.value)
+            if x == Num(0) or y == Num(0): return Num(0)
+            if x == Num(1): return y
+            if y == Num(1): return x
+            Mul(x, y)
+        Pow(a, n): if n == 0: Num(1) else if n == 1: simple(a) else: Pow(simple(a), n)
+        else: term
+slope(term: Term): Term =
+    match term:
+        Num(_): Num(0)
+        Letter: Num(1)
+        Add(a, b): Add(slope(a), slope(b))
+        Mul(a, b): Add(Mul(slope(a), b), Mul(a, slope(b)))
+        Pow(a, n): Mul(Mul(Num(n), Pow(a, n - 1)), slope(a))
+show(term: Term): text =
+    match term:
+        Num(v): "{v}"
+        Letter: "x"
+        Add(a, b): "({show(a)} + {show(b)})"
+        Mul(a, b): "{show(a)}*{show(b)}"
+        Pow(a, n): "{show(a)}^{n}"
+at(term: Term, x): int =
+    match term:
+        Num(v): v
+        Letter: x
+        Add(a, b): at(a, x) + at(b, x)
+        Mul(a, b): at(a, x) * at(b, x)
+        Pow(a, n): int(power(at(a, x), n))
+f := Add(Mul(Num(3), Pow(Letter, 2)), Add(Mul(Num(5), Letter), Num(7)))
+print(show(f), "->", show(simple(slope(f))))
+print(at(f, 2), at(slope(f), 2), at(simple(slope(f)), 2))

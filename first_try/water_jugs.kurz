@@ -1,0 +1,36 @@
+# Measures an amount with jugs: the shortest way by looking at all states, nearest first
+solve(sizes: [int], goal): [text] =
+    start := sizes.map(0)
+    came := {"{start}" = ("", "")}
+    queue := [start]
+    place := 0
+    while place < queue.length:
+        state := queue[place]
+        place++
+        if goal in state:
+            steps := []
+            at := "{state}"
+            while at != "{start}":
+                previous, step := came[at]
+                steps.add("{step}: {at}")
+                at = previous
+            return steps.reverse()
+        moves := []
+        for i in 0..<sizes.length:
+            moves.add((with(state, i, sizes[i]), "fill {i + 1}"))
+            moves.add((with(state, i, 0), "empty {i + 1}"))
+            for j in 0..<sizes.length:
+                if i == j: continue
+                amount := min(state[i], sizes[j] - state[j])
+                moves.add((with(with(state, i, state[i] - amount), j, state[j] + amount), "{i + 1} into {j + 1}"))
+        for (next, step) in moves:
+            if "{next}" not in came:
+                came["{next}"] = ("{state}", step)
+                queue.add(next)
+    []
+with(state: [int], i, amount) =
+    next := state.copy()
+    next[i] = amount
+    next
+for line in solve([3, 5], 4): print(line)
+print(solve([2, 4], 3))

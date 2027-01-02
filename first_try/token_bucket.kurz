@@ -1,0 +1,23 @@
+# Limits how often something may happen, with tests: kurz test token_bucket.kurz
+model Bucket(size: float, per_second: float):
+    left = size
+    last = 0.0
+    take(now: float, amount = 1.0) =
+        left = min(size, left + (now - last) * per_second)
+        last = now
+        if left < amount: return false
+        left -= amount
+        true
+test "a full bucket gives its size at once":
+    bucket := Bucket(3, 1)
+    check((1..3).all(bucket.take(0.0)))
+    check(not bucket.take(0.0))
+test "it fills up again, but never above its size":
+    bucket := Bucket(2, 1)
+    bucket.take(0.0, 2.0)
+    check(not bucket.take(0.5))
+    check(bucket.take(1.0))
+    check(bucket.take(100.0, 2.0))
+    check(not bucket.take(100.0))
+bucket := Bucket(2, 2)
+print([0.0, 0.1, 0.2, 0.7, 0.8, 2.0].map(t => if bucket.take(t): "ok" else: "wait").join(" "))

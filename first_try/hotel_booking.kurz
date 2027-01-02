@@ -1,0 +1,31 @@
+# Books rooms for a range of days, without two guests in one room, and works out the bill
+model Room(number: int, beds: int, price: float)
+model Booking(guest: text, room: Room, from: Time, to: Time):
+    nights() = from.days_until(to)
+    overlaps(start: Time, end: Time) = from < end and start < to
+    bill() =
+        total := 0.0
+        for n in 0..<nights():
+            day := from.add_days(n).weekday()
+            total += room.price * (if day in ["Friday", "Saturday"]: 1.2 else: 1)
+        total
+rooms := [Room(1, 1, 50), Room(2, 2, 80), Room(3, 2, 75), Room(4, 4, 140)]
+bookings: [Booking] = []
+book(guest, beds, from, to): Booking =
+    start, end := parse_time(from), parse_time(to)
+    if end <= start: fail("{guest}: the end must be after the start")
+    free := rooms.where(room => room.beds >= beds and not bookings.any(b => b.room == room and b.overlaps(start, end)))
+    if not free: fail("{guest}: nothing is free")
+    booking := Booking(guest, free.min(.price), start, end)
+    bookings.add(booking)
+    booking
+for (guest, beds, from, to) in [
+    ("Ana", 2, "2027-02-04", "2027-02-07"), ("Bo", 2, "2027-02-06", "2027-02-08"),
+    ("Cy", 2, "2027-02-06", "2027-02-07"), ("Di", 3, "2027-02-06", "2027-02-09"),
+    ("Ed", 1, "2027-02-07", "2027-02-07"), ("Flo", 2, "2027-02-07", "2027-02-10")
+]:
+    try:
+        b := book(guest, beds, from, to)
+        print("{guest:<4} room {b.room.number}, {b.nights()} nights, {b.bill():>7.2f}")
+    catch why: print(why)
+print("most used: room {bookings.group(.room.number).map(.sum(.nights())).top(1)}")

@@ -1,0 +1,25 @@
+# Settings in a JSON file: made with defaults, changed, checked, and read again
+model Window(width = 800, height = 600)
+model Settings:
+    language = "en"
+    volume = 0.5
+    recent: [text] = []
+    window: Window = Window()
+    check(volume >= 0 and volume <= 1, "the volume must be from 0 to 1")
+PATH :: "settings_test.json"
+load() = if file_exists(PATH): from_json(read(PATH), Settings) else: Settings()
+save(settings) = write(PATH, to_json(settings))
+settings := load()
+settings.recent.add("a.txt")
+settings.window.width = 1024
+save(settings)
+again := load()
+print(again.window, again.recent, again == settings)
+try: again.volume = 1.5
+catch why: print(why)
+write(PATH, "\{\"volume\": 7}")
+try: load()
+catch why: print(why)
+write(PATH, "\{\"language\": \"de\"}")
+print(load())
+delete_file(PATH)

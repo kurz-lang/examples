@@ -1,0 +1,38 @@
+# A library in a database: books, who has them, and what is late
+model Book:
+    title: text
+    author: text
+    copies = 1
+model Loan:
+    book: int
+    reader: text
+    due: Time
+    is_back = false
+PATH :: "library_test.db"
+delete_file(PATH)
+books := table(PATH, Book)
+loans := table(PATH, Loan)
+lend(title, reader, today: Time) =
+    found := books.where("title = ?", title)
+    if not found: fail("no book called {title}")
+    book := found[0]
+    out := loans.where("book = ? and is_back = ?", book.id, false)
+    if out.length >= book.copies: fail("{title} is out until {out.map(.due).sort()[0].date()}")
+    loans.add(Loan(book.id, reader, today.add_days(14)))
+give_back(title, reader) =
+    for loan in loans.where("reader = ? and is_back = ?", reader, false):
+        if books.get(loan.book).title == title:
+            loan.is_back = true
+            loans.save(loan)
+            return
+    fail("{reader} does not have {title}")
+for (title, author, copies) in [("Dune", "Herbert", 1), ("Emma", "Austen", 2)]: books.add(Book(title, author, copies))
+day := parse_time("2027-01-02")
+for (title, reader) in [("Dune", "Ana"), ("Dune", "Bo"), ("Emma", "Bo"), ("Ulysses", "Cy")]:
+    try: lend(title, reader, day)
+    catch why: print(why)
+give_back("Dune", "Ana")
+lend("Dune", "Bo", day.add_days(10))
+late := loans.where("is_back = ? order by due", false).where(it.due < day.add_days(20))
+for loan in late: print("{loan.reader}: {books.get(loan.book).title}, due {loan.due.date()}")
+print(loans.count(), books.count())

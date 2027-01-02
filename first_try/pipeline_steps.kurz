@@ -1,0 +1,18 @@
+# Small functions put together into one: a list of steps that each text goes through
+steps := [
+    ("trim", s => s.trim()),
+    ("lower", s => s.lower()),
+    ("no doubles", s => s.replace_all(" +", " ")),
+    ("slug", s => s.replace(" ", "-"))
+]
+run(source) =
+    result := source
+    for (name, step) in steps:
+        before := result
+        result = step(result)
+        if before != result: print("  {name:<11}{result}")
+    result
+for title in ["  Hello   World ", "done"]: print(run(title))
+twice(f) = x => f(f(x))
+add(n) = x => x + n
+print(twice(add(3))(10), [1, 2, 3].map(twice(x => x * 2)))

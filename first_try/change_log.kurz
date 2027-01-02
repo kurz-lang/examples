@@ -1,0 +1,23 @@
+# Reads messages of commits and writes the notes of a version, with the next version number
+COMMITS := ["feat(ui): dark mode", "fix: crash at the start", "docs: typo", "feat!: new file format", "fix(net): retry (#12)", "merge stuff"]
+TITLES :: {feat = "New", fix = "Fixed"}
+model Change(kind: text, part: text, is_breaking: bool, body: text)
+read_change(line): Change or nothing =
+    parts := line.match("^(\w+)(?:\((\w+)\))?(!?): (.+)$")
+    if not parts: return nothing
+    Change(parts[0], parts[1], parts[2] == "!", parts[3])
+next_version(version, changes: [Change]) =
+    major, minor, patch := version.split(".").map(int(it))
+    if changes.any(.is_breaking): "{major + 1}.0.0"
+    elif changes.any(.kind == "feat"): "{major}.{minor + 1}.0"
+    else: "{major}.{minor}.{patch + 1}"
+changes := []
+for line in COMMITS:
+    change := read_change(line)
+    if change: changes.add(change)
+    else: print("skipped: {line}")
+print("## {next_version("1.4.2", changes)}")
+if changes.any(.is_breaking): print("**Breaking:** {changes.where(.is_breaking).map(.body).join(", ")}")
+for kind, title in TITLES:
+    print("### {title}")
+    for c in changes.where(it.kind == kind): print("- {if c.part: "{c.part}: " else: ""}{c.body}")

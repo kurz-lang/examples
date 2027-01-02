@@ -1,13 +1,13 @@
-# Prints a month as a calendar, with the events under it
-model Event(day: int, title: text)
-START := parse_time("2027-02-01")
-events := [Event(14, "Party"), Event(3, "Dentist"), Event(28, "Rent")]
-names := ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
-days := ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-print(names.join(" "))
-first := days.find(START.weekday())
-busy := events.map(.day)
-cells := ["  "] * first
-for day in 1..28: cells.add(if day in busy: " *" else: "{day:2}")
-for week in cells.chunks(7): print(week.join(" "))
-for event in events.sort(.day): print("{event.day:>2}. {event.title}")
+# The calendar of a month, with weeks that start on Monday and marked days
+show(year, month, marked: [int] = []) =
+    first := Time(year, month, 1)
+    days := first.days_until(first.add_months(1))
+    names := ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+    title := "{first.month_name()} {year}"
+    print("{title:^28}")
+    print(names.map("{it:>4}").join(""))
+    start := ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].find(first.weekday())
+    cells := ["    "] * start + (1..days).map(day => if day in marked: "[{day:>2}]" else: " {day:>2} ")
+    for week in cells.chunks(7): print(week.join(""))
+show(2027, 2, [14])
+show(2028, 2)

@@ -1,0 +1,17 @@
+# Compares two lists of files with their sizes: new, gone, changed, and moved ones
+before := {"a.txt" = (10, "h1"), "b.txt" = (20, "h2"), "old/c.txt" = (30, "h3"), "d.txt" = (5, "h4")}
+after := {"a.txt" = (10, "h1"), "b.txt" = (25, "h9"), "new/c.txt" = (30, "h3"), "e.txt" = (1, "h5")}
+gone := before.keys().where(it not in after)
+new := after.keys().where(it not in before)
+changed := after.keys().where(it in before and before[it] != after[it])
+moved := []
+for old in gone:
+    for name in new: if before[old][1] == after[name][1]: moved.add((old, name))
+gone = gone.where(name => not moved.any(it[0] == name))
+new = new.where(name => not moved.any(it[1] == name))
+for name in new: print("+ {name}")
+for name in gone: print("- {name}")
+for name in changed: print("* {name} {after[name][0] - before[name][0]:+}")
+for (old, name) in moved: print("> {old} -> {name}")
+size(files) = files.values().sum(it[0])
+print("{size(before)} -> {size(after)} bytes")

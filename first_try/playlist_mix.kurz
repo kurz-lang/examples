@@ -1,0 +1,29 @@
+# Fills a playlist to a length, without the same artist twice in a row, and writes it as M3U
+model Song(title: text, artist: text, seconds: int, stars: int):
+    length() = "{seconds // 60}:{seconds % 60:02}"
+songs := from_csv("""title,artist,seconds,stars
+Rain,Mo,215,5
+Sun,Mo,180,4
+Wind,Kit,242,5
+Fog,Lou,199,3
+Snow,Kit,301,4
+Hail,Lou,150,2
+""").map(row => Song(row.title, row.artist, int(row.seconds), int(row.stars)))
+pick(songs: [Song], limit): [Song] =
+    left := songs.sort(song => (-song.stars, song.title))
+    mix := []
+    total := 0
+    while left:
+        fits := left.where(song => total + song.seconds <= limit and (not mix or mix[-1].artist != song.artist))
+        if not fits: break
+        next := fits[0]
+        mix.add(next)
+        total += next.seconds
+        left = left.where(it != next)
+    mix
+mix := pick(songs, 15 * 60)
+for i, song in mix: print("{i + 1}. {song.title:<6}{song.artist:<5}{song.length():>5} {"*" * song.stars}")
+total := mix.sum(.seconds)
+print("{total // 60} min {total % 60} s")
+m3u := "#EXTM3U\n" + mix.map("#EXTINF:{it.seconds},{it.artist} - {it.title}").join("\n")
+print(m3u.lines().length, m3u.lines()[1])

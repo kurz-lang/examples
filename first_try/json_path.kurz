@@ -1,0 +1,60 @@
+# Reads JSON of any shape into a tree and finds values with a path such as user.tags[1]
+model Json:
+    Word(value: text)
+    Number(value: float)
+    Yes
+    No
+    Null
+    Items(items: [Json])
+    Fields(fields: {text: Json})
+parse(source: text): Json =
+    tokens := source.find_all("\"(?:[^\"\\\\]|\\\\.)*\"|-?\d+\.?\d*|true|false|null|[\{\}\[\]:,]")
+    place := [0]
+    read_value(tokens, place)
+read_value(tokens: [text], place: [int]): Json =
+    token := tokens[place[0]]
+    place[0] += 1
+    if token == "[":
+        items: [Json] = []
+        while tokens[place[0]] != "]":
+            items.add(read_value(tokens, place))
+            if tokens[place[0]] == ",": place[0] += 1
+        place[0] += 1
+        return Items(items)
+    if token == "\{":
+        fields: {text: Json} = {}
+        while tokens[place[0]] != "}":
+            key := tokens[place[0]][1..<-1]
+            place[0] += 2
+            fields[key] = read_value(tokens, place)
+            if tokens[place[0]] == ",": place[0] += 1
+        place[0] += 1
+        return Fields(fields)
+    match token:
+        "true": Yes
+        "false": No
+        "null": Null
+        else: if token[0] == "\"": Word(token[1..<-1]) else: Number(float(token))
+find(json: Json, path): Json =
+    at := json
+    for step in path.find_all("\w+"):
+        match at:
+            Items(items): at = items[int(step)]
+            Fields(fields):
+                if step not in fields: fail("{path}: there is no {step}")
+                at = fields[step]
+            else: fail("{path}: {step} is too deep")
+    at
+show(json: Json): text =
+    match json:
+        Word(v): v
+        Number(v): "{v}"
+        Items(items): "[{items.map(show).join(", ")}]"
+        Fields(fields): fields.keys().join("/")
+        Yes: "true"
+        No: "false"
+        Null: "null"
+data := parse("\{\"user\": \{\"name\": \"Ana\", \"tags\": [\"a\", \"b\"], \"age\": 31.5}, \"ok\": true, \"none\": null}")
+for path in ["user.name", "user.tags[1]", "user.tags", "user", "user.age", "ok", "none", "user.city", "ok.x"]:
+    try: print("{path} = {show(find(data, path))}")
+    catch why: print(why)

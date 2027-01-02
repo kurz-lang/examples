@@ -1,0 +1,18 @@
+# Heat that spreads over a plate until it hardly changes, shown with letters
+N :: 12
+plate := (1..N).map([0.0] * N)
+for c in 0..<N: plate[0][c] = 100.0
+rounds := 0
+while true:
+    next := plate.map(.copy())
+    change := 0.0
+    for r in 1..<N - 1:
+        for c in 1..<N - 1:
+            next[r][c] = (plate[r - 1][c] + plate[r + 1][c] + plate[r][c - 1] + plate[r][c + 1]) / 4
+            change = max(change, abs(next[r][c] - plate[r][c]))
+    plate = next
+    rounds += 1
+    if change < 0.05: break
+SHADES :: " .:-=+*#%@"
+for row in plate: print(row.map(SHADES[min(int(it / 10), 9)]).join(""))
+print("{rounds} rounds, middle {plate[N // 2][N // 2]:.1f}")

@@ -1,0 +1,15 @@
+# Scores typed lines: words in a minute, mistakes by letter, and a small chart
+LINES := [("the quick brown fox", "the quikc brown fox", 4.2), ("jumps over the lazy dog", "jumps over teh lazy dog", 5.1), ("kurz is short", "kurz is short", 2.0)]
+missed: {text: int} = {}
+speeds: [float] = []
+for (wanted, typed, seconds) in LINES:
+    wrong := 0
+    for (a, b) in zip(wanted, typed):
+        if a != b:
+            wrong++
+            missed[a] += 1
+    speeds.add(wanted.length / 5 / (seconds / 60))
+    print("{wanted:<24}{speeds[-1]:>6.1f} wpm {100 - wrong * 100 / wanted.length:>6.1f}%")
+most := speeds.max()
+for i, speed in speeds: print("{i + 1} {"█" * round(speed / most * 20)} {speed:.0f}")
+print(missed.keys().sort(), "average {speeds.average():.1f}")

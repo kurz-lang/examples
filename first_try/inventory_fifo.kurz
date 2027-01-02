@@ -1,0 +1,28 @@
+# Stock bought at different prices: what was sold first came in first, and the profit of each sale
+model Lot(count: int, cost: float)
+model Stock(name: text):
+    lots: [Lot] = []
+    profit = 0.0
+    buy(count, cost) = lots.add(Lot(count, cost))
+    count() = lots.sum(.count)
+    sell(amount, price) =
+        if amount > count(): fail("only {count()} {name} left, not {amount}")
+        rest := amount
+        cost := 0.0
+        while rest > 0:
+            lot := lots[0]
+            used := min(rest, lot.count)
+            cost += used * lot.cost
+            lot.count -= used
+            rest -= used
+            if lot.count == 0: lots = lots[1..]
+        gain := amount * price - cost
+        profit += gain
+        gain
+tea := Stock("tea")
+tea.buy(10, 2.0)
+tea.buy(5, 3.0)
+print(tea.sell(8, 4), tea.sell(4, 4))
+try: tea.sell(9, 1)
+catch why: print(why)
+print("{tea.count()} left, profit {tea.profit:.2f}, worth {tea.lots.sum(it.count * it.cost):.2f}")

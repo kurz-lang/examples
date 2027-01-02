@@ -1,0 +1,10 @@
+# Checks a list of addresses: wrong ones, doubles, and how many belong to each domain
+SOURCE := "ana@example.com; Bo@Example.com;bo@example.com, cy@@x.org; dee@mail.example.org;  ; eve@site"
+addresses := SOURCE.replace(",", ";").split(";").map(it.trim().lower()).where(it != "")
+good := addresses.where(it.matches("^[\w.+-]+@[\w-]+(\.[\w-]+)+$"))
+bad := addresses.where(it not in good)
+unique := good.unique()
+print("{addresses.length} addresses, {bad.length} wrong: {bad.join(" ")}")
+print("doubles: {good.length - unique.length}")
+domains := unique.group(it.after("@"))
+for domain, people in domains.sort(): print("{domain:<18}{people.length} {people.map(it.before("@")).join(", ")}")

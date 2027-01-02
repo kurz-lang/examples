@@ -1,0 +1,17 @@
+# Checksums: CRC-32, Adler-32 and a parity bit for each byte
+crc32(data: [int]) =
+    crc := 0xFFFFFFFF
+    for byte in data:
+        crc ^= byte
+        for _ in 1..8: crc = if crc & 1 == 1: crc >> 1 ^ 0xEDB88320 else: crc >> 1
+    crc ^ 0xFFFFFFFF
+adler32(data) =
+    a, b := 1, 0
+    for byte in data:
+        a = (a + byte) % 65521
+        b = (b + a) % 65521
+    b << 16 | a
+parity(byte) = "{byte:b}".characters().count(it == "1") % 2
+data := "Kurz 123".bytes()
+print("{crc32("123456789".bytes()):x} {adler32("Wikipedia".bytes()):08x}")
+print(data.map(parity).join(""), "{crc32(data):x}")

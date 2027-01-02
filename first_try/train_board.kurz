@@ -1,0 +1,26 @@
+# The board of a station: next trains after a time, with delays, and a place for each platform
+model Train(name: text, to: text, at: int, platform: int, late = 0):
+    real() = at + late
+clock(minutes) = "{minutes // 60 % 24:02}:{minutes % 60:02}"
+minutes(clock: text) =
+    h, m := clock.split(":").map(int(it))
+    h * 60 + m
+trains := []
+for line in "RE1 Oslo 08:05 1|S3 Lake 08:07 2|IC9 Rome 08:20 1|S3 Lake 08:27 2|RE1 Oslo 09:05 1".split("|"):
+    name, to, at, platform := line.split()
+    trains.add(Train(name, to, minutes(at), int(platform)))
+delay(name, from, late) =
+    for train in trains:
+        if train.name == name and train.at >= minutes(from):
+            train.late = late
+            return true
+    false
+print(delay("RE1", "08:00", 16), delay("X", "08:00", 1))
+print("{"time":<7}{"train":<7}{"to":<7}{"pl.":>3}")
+for t in trains.where(.real() >= minutes("08:06")).sort(.real())[..<4]:
+    note := if t.late > 0: " +{t.late}" else: ""
+    print("{clock(t.at):<7}{t.name:<7}{t.to:<7}{t.platform:>3}{note}")
+for platform, group in trains.group(.platform).sort():
+    order := group.sort(.real())
+    for (a, b) in zip(order, order[1..]):
+        if b.real() - a.real() < 3: print("platform {platform}: {a.name} {clock(a.real())} and {b.name} {clock(b.real())} are too close")

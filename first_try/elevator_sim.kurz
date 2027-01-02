@@ -1,0 +1,20 @@
+# An elevator that takes the nearest stop in its direction first, and turns around when none is left
+model Lift(floor = 0, up = true, stops: [int] = []):
+    call(wanted) = if wanted not in stops and wanted != floor: stops.add(wanted)
+    step() =
+        if not stops: return "waits at {floor}"
+        ahead := stops.where(if up: it > floor else: it < floor)
+        if not ahead:
+            up = not up
+            return "turns at {floor}"
+        floor += if up: 1 else: -1
+        if floor in stops:
+            stops = stops.where(it != floor)
+            return "stops at {floor}"
+        "passes {floor}"
+lift := Lift(floor = 2)
+calls := {0 = [5, 1], 2 = [3], 6 = [0]}
+for time in 0..16:
+    for floor in calls.get(time, []): lift.call(floor)
+    print("{time:>2} {lift.step()}")
+    if not lift.stops and time > 6: break
