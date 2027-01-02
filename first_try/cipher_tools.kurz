@@ -1,0 +1,20 @@
+# Breaks a shifted text by comparing how often letters come up with English
+OFTEN := "etaoinshrdlucmfwypvbgkjqxz"
+shift(source: text, by) = source.characters().map(c =>
+    if "a" <= c <= "z": char((c.code() - 97 + by) % 26 + 97) else: c).join("")
+score(source) = source.characters().sum(c => if c in OFTEN: 26 - OFTEN.find(c) else: 0)
+secret := shift("meet me at the old bridge when the sun has set", 11)
+print(secret)
+best := (0..25).max(score(shift(secret, it)))
+print("{26 - best}: {shift(secret, best)}")
+vigenere(source: text, key: text, sign) =
+    i := 0
+    out := ""
+    for c in source:
+        if c.is_letter():
+            out += shift(c, (sign * (key[i % key.length].code() - 97)) % 26)
+            i++
+        else: out += c
+    out
+hidden := vigenere("attack at dawn", "lemon", 1)
+print(hidden, "|", vigenere(hidden, "lemon", -1))

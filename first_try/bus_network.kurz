@@ -1,0 +1,24 @@
+# The way with the fewest changes between two stops, from the lines of a bus network
+LINES := {
+    "1" = "Harbour Market Station Park".split(),
+    "2" = "Museum Station Hospital Airport".split(),
+    "7" = "Park Lake Forest".split()
+}
+find_way(from, to) =
+    if from == to: return ["you are there"]
+    queue := [(from, [""][1..])]
+    seen := {(from) = true}
+    while queue:
+        (stop, steps) := queue.pop(0)
+        for line, stops in LINES:
+            if stop not in stops: continue
+            for next in stops:
+                if next in seen: continue
+                seen[next] = true
+                way := steps + ["line {line} from {stop} to {next}"]
+                if next == to: return way
+                queue.add((next, way))
+    []
+for (from, to) in [("Harbour", "Airport"), ("Museum", "Forest"), ("Lake", "Park"), ("Park", "Park"), ("Harbour", "Moon")]:
+    way := find_way(from, to)
+    print("{from} - {to}: {if way: way.join(", ") else: "no way"}")

@@ -1,0 +1,21 @@
+# Matches buyers with sellers: the best price first, and for the same price the earliest order
+model Order(id: int, who: text, buys: bool, price: int, amount: int)
+model Market(orders: [Order] = [], trades: [text] = []):
+    place(new: Order) =
+        others := orders.where(it.buys != new.buys and it.amount > 0)
+        fitting := others.where(if new.buys: it.price <= new.price else: it.price >= new.price)
+        for other in fitting.sort(if it.buys: -it.price else: it.price, it.id):
+            if new.amount == 0: break
+            n := min(new.amount, other.amount)
+            new.amount -= n
+            other.amount -= n
+            buyer, seller := if new.buys: (new, other) else: (other, new)
+            trades.add("{buyer.who} buys {n} from {seller.who} for {other.price}")
+        if new.amount > 0: orders.add(new)
+    open() = orders.where(it.amount > 0).sort(-it.price)
+market := Market()
+for i, line in ["Ana sells 10 at 50", "Bo sells 5 at 48", "Cy buys 8 at 49", "Di buys 12 at 51", "Ed sells 4 at 47"]:
+    who, action, amount, _, price := line.split()
+    market.place(Order(i + 1, who, action == "buys", int(price), int(amount)))
+print(market.trades.join("\n"))
+for o in market.open(): print("{if o.buys: "buy " else: "sell"} {o.amount:>3} at {o.price} ({o.who})")

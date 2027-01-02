@@ -1,0 +1,28 @@
+# Reads votes where people rank their choices, and drops the weakest choice until one has more than half
+VOTES := """
+6: tea > juice > coffee
+5: coffee > tea
+4: juice > coffee > tea
+2: water > juice
+"""
+model Ballot(count: int, ranking: [text])
+ballots := VOTES.trim().lines().map(line => Ballot(int(line.before(":")), line.after(": ").split(" > ")))
+left := ballots.map(.ranking).flat().unique()
+round := 1
+while true:
+    totals := {}
+    for choice in left: totals[choice] = 0
+    for b in ballots:
+        for choice in b.ranking:
+            if choice in left:
+                totals[choice] += b.count
+                break
+    votes := totals.values().sum()
+    print("round {round}: {totals.top(10).map((name, n) => "{name} {n}").values().join(", ")}")
+    best := totals.keys().max(totals[it])
+    if totals[best] * 2 > votes:
+        print("{best} wins with {totals[best] / votes:.0%}")
+        break
+    weakest := totals.keys().min(totals[it])
+    left = left.where(it != weakest)
+    round++
