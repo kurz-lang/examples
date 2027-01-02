@@ -1,0 +1,13 @@
+# The shortest plan for tasks that wait for each other: start, end, slack, and the critical path
+model Task(name: text, days: int, needs: [text], start = 0, latest = 0)
+tasks := {}
+for line in ["plan 3", "design 5 plan", "order 2 plan", "build 7 design order", "paint 2 build", "test 4 build", "open 1 paint test"]:
+    parts := line.split()
+    tasks[parts[0]] = Task(parts[0], int(parts[1]), parts[2..])
+for name, t in tasks: t.start = if t.needs: t.needs.map(tasks[it].start + tasks[it].days).max() else: 0
+end := tasks.values().map(it.start + it.days).max()
+for t in tasks.values().reverse():
+    after := tasks.values().where(t.name in it.needs)
+    t.latest = (if after: after.map(.latest).min() else: end) - t.days
+for t in tasks.values(): print("{t.name:<7}{" " * t.start}{"#" * t.days}{"." * (t.latest - t.start)}")
+print("{end} days, critical: {tasks.values().where(it.start == it.latest).map(.name).join(" > ")}")

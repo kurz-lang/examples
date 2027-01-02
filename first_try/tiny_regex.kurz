@@ -1,0 +1,17 @@
+# A small pattern matcher: . any letter, * any number of the letter before, ^ and $ for start and end
+here(pattern: text, t: text): bool =
+    if pattern == "": return true
+    if pattern.length > 1 and pattern[1] == "*": return many(pattern[0], pattern[2..], t)
+    if pattern == "$": return t == ""
+    t != "" and pattern[0] in [".", t[0]] and here(pattern[1..], t[1..])
+many(c: text, pattern: text, t: text): bool =
+    rest := t
+    while true:
+        if here(pattern, rest): return true
+        if rest == "" or c not in [".", rest[0]]: return false
+        rest = rest[1..]
+matches(pattern: text, t: text) =
+    if pattern.starts_with("^"): here(pattern[1..], t)
+    else: (0..t.length).any(here(pattern, t[it..]))
+for pattern, words in {"^ab*c$" = ["ac", "abbbc", "abx"], "l.o" = ["hello", "lion", "loo"], "é*$" = ["café", ""]}:
+    print("{pattern}: {words.map(w => "{w}={matches(pattern, w)}").join(" ")}")

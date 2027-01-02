@@ -1,0 +1,18 @@
+# A loan paid back in equal parts: what is interest, what is paid back, and what an extra payment saves
+payment(amount: float, rate: float, months: int) = amount * rate / (1 - power(1 + rate, -months))
+pay(amount: float, yearly: float, months: int, extra = 0.0): (int, float) =
+    rate := yearly / 1200
+    each := payment(amount, rate, months) + extra
+    left, paid, month := amount, 0.0, 0
+    while left > 0.005:
+        month++
+        interest := left * rate
+        part := min(each - interest, left)
+        left -= part
+        paid += interest
+        if extra == 0 and month % 12 == 0: print("year {month // 12:>2}  interest {paid:>9.2f}  left {left:>10.2f}")
+    (month, paid)
+months, interest := pay(12000.0, 5.4, 48)
+sooner, less := pay(12000.0, 5.4, 48, extra = 50.0)
+print("{months} months, {interest:.2f} interest")
+print("with 50 more a month: {sooner} months, {interest - less:.2f} saved")

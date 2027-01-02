@@ -1,0 +1,26 @@
+# Suggests films from the ratings of people with a similar taste
+ratings := {
+    Ana = {Alien = 5, Brazil = 3, Casablanca = 4},
+    Bo = {Alien = 4, Brazil = 2, Casablanca = 5, Dune = 5},
+    Cy = {Alien = 1, Brazil = 5, Dune = 2, Eraserhead = 4}
+}
+# How close two people are, from -1 to 1
+similar(a: {text: int}, b: {text: int}) =
+    both := a.keys().where(it in b)
+    if both.length < 2: return 0.0
+    x := both.map(a[it])
+    y := both.map(b[it])
+    mx, my := x.average(), y.average()
+    top := zip(x, y).sum((p, q) => (p - mx) * (q - my))
+    size := sqrt(x.sum((it - mx) * (it - mx)) * y.sum((it - my) * (it - my)))
+    if size == 0: 0.0 else: top / size
+suggest(name) =
+    scores: {text: float} = {}
+    for other, given in ratings:
+        if other == name: continue
+        weight := similar(ratings[name], given)
+        for film, stars in given: if film not in ratings[name]: scores[film] += weight * (stars - 3)
+    scores.top(3)
+for name in ratings:
+    films := suggest(name).map((film, x) => "{film} {x:+.2f}").values()
+    print("{name}: {if films: films.join(", ") else: "nothing new"}")

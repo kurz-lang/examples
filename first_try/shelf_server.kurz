@@ -1,0 +1,13 @@
+# A small web service for books on shelves
+model Book(title: text, shelf: text, pages: int)
+books := table("shelf_test.db", Book)
+add_book(book: Book) =
+    if book.pages <= 0: fail(400, "a book needs pages")
+    books.add(book)
+    book
+serve(8123, {
+    "GET /books" = request => books.all()
+    "GET /books/:id" = request => books.get(request.id)
+    "POST /books" = add_book
+    "GET /shelves" = request => books.all().group(.shelf).map(it.sum(.pages))
+})

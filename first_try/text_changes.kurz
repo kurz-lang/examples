@@ -1,0 +1,25 @@
+# Shows what changed between two texts, line by line, through their longest common part
+changes(old: [text], new: [text]): [text] =
+    best := (0..old.length).map([0] * (new.length + 1))
+    for i in (0..<old.length).reverse():
+        for j in (0..<new.length).reverse():
+            best[i][j] = if old[i] == new[j]: best[i + 1][j + 1] + 1 else: max(best[i + 1][j], best[i][j + 1])
+    i, j := 0, 0
+    result: [text] = []
+    while i < old.length or j < new.length:
+        if i < old.length and j < new.length and old[i] == new[j]:
+            result.add("  {old[i]}")
+            i++
+            j++
+        else if j == new.length or i < old.length and best[i + 1][j] >= best[i][j + 1]:
+            result.add("- {old[i]}")
+            i++
+        else:
+            result.add("+ {new[j]}")
+            j++
+    result
+before := "milk\neggs\nbread\nbutter\ntea".lines()
+after := "milk\nbread\nhoney\nbutter\ncoffee\ntea".lines()
+shown := changes(before, after)
+for line in shown: print(line)
+print("{shown.count(it.starts_with("+"))} added, {shown.count(it.starts_with("-"))} removed")
