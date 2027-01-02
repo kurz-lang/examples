@@ -1,0 +1,34 @@
+# A tiny adventure: rooms, things to take, a locked door; played by a list of commands
+model Room(text: text, exits: {text: text}, things: [text] = [])
+rooms := {
+    "hall" = Room("A cold hall.", {north = "kitchen", east = "garden"}),
+    "kitchen" = Room("It smells of soup.", {south = "hall"}, ["key", "spoon"]),
+    "garden" = Room("You are free!", {west = "hall"})
+}
+at := "hall"
+bag: [text] = []
+go(way) =
+    room := rooms[at]
+    if way not in room.exits: return "You cannot go {way}."
+    to := room.exits[way]
+    if to == "garden" and "key" not in bag: return "The door is locked."
+    at = to
+    look()
+look() =
+    room := rooms[at]
+    "{room.text}{if room.things: " You see: {room.things.join(", ")}." else: ""} Exits: {room.exits.keys().join(", ")}."
+take(thing) =
+    room := rooms[at]
+    if thing not in room.things: return "There is no {thing}."
+    room.things = room.things.where(it != thing)
+    bag.add(thing)
+    "Taken."
+play(line) =
+    words := line.split()
+    match words[0]:
+        "look": look()
+        "go": go(words[1])
+        "take": take(words[1])
+        "bag": if bag: bag.join(", ") else: "Your bag is empty."
+        else: "I do not understand \"{line}\"."
+for line in ["look", "go east", "bag", "go north", "take key", "take key", "dance", "go south", "go east", "bag"]: print("> {line}\n{play(line)}")

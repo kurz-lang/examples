@@ -1,0 +1,35 @@
+# Finds the islands on a map, their sizes, and the shortest bridge between the two largest
+MAP := """
+..##......
+.###...#..
+......###.
+.#.....#..
+.#........
+"""
+grid := MAP.trim().lines()
+land := {}
+for y, line in grid: for x, c in line: if c == "#": land[(x, y)] = true
+SIDES :: [(1, 0), (-1, 0), (0, 1), (0, -1)]
+seen := {}
+islands: [[(int, int)]] = []
+for start in land.keys():
+    if start in seen: continue
+    seen[start] = true
+    island := [start]
+    i := 0
+    while i < island.length:
+        (x, y) := island[i++]
+        for (dx, dy) in SIDES:
+            next := (x + dx, y + dy)
+            if next in land and next not in seen:
+                seen[next] = true
+                island.add(next)
+    islands.add(island)
+islands = islands.sort(-it.length)
+print(islands.map(.length))
+best := (1000, (0, 0), (0, 0))
+for (ax, ay) in islands[0]:
+    for (bx, by) in islands[1]:
+        distance := abs(ax - bx) + abs(ay - by) - 1
+        if distance < best[0]: best = (distance, (ax, ay), (bx, by))
+print("bridge of {best[0]} from {best[1]} to {best[2]}")

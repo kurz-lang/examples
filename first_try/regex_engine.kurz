@@ -1,0 +1,52 @@
+# A small engine for patterns: letters, . * + ? [a-z] and ^ $
+model Part(kind: text, letters: text, repeat = "")
+read_pattern(pattern: text): [Part] =
+    parts := []
+    i := 0
+    while i < pattern.length:
+        c := pattern[i]
+        part := Part("letter", c)
+        if c == ".": part = Part("any", "")
+        elif c == "[":
+            end := i
+            while pattern[end] != "]": end++
+            letters := ""
+            j := i + 1
+            while j < end:
+                if j + 2 < end and pattern[j + 1] == "-":
+                    for code in pattern[j].code()..pattern[j + 2].code(): letters += char(code)
+                    j += 3
+                else:
+                    letters += pattern[j]
+                    j++
+            part = Part("set", letters)
+            i = end
+        i++
+        if i < pattern.length and pattern[i] in "*+?":
+            part.repeat = pattern[i]
+            i++
+        parts.add(part)
+    parts
+fits(part: Part, c) = part.kind == "any" or c in part.letters
+match_here(parts: [Part], p, source: text, i): int =
+    if p == parts.length: return i
+    part := parts[p]
+    most := if part.repeat in ["*", "+"]: source.length else: 1
+    least := if part.repeat in ["*", "?"]: 0 else: 1
+    n := 0
+    while n < most and i + n < source.length and fits(part, source[i + n]): n++
+    while n >= least:
+        end := match_here(parts, p + 1, source, i + n)
+        if end >= 0: return end
+        n--
+    -1
+search(pattern: text, source: text) =
+    at_start := pattern.starts_with("^")
+    at_end := pattern.ends_with("$")
+    parts := read_pattern(pattern.replace("^", "").replace("$", ""))
+    for start in 0..(if at_start: 0 else: source.length):
+        end := match_here(parts, 0, source, start)
+        if end >= 0 and (not at_end or end == source.length): return source[start..<end]
+    "no"
+for (pattern, source) in [("b.d", "abcd"), ("[0-9]+", "room 101"), ("^a*b", "aaab"), ("colou?r", "my color"), ("^x", "ax"), ("[a-c]+$", "xxabc")]:
+    print("{pattern:<9}{source:<10}{search(pattern, source)}")

@@ -1,0 +1,19 @@
+# Scales a recipe to other numbers of people, and writes amounts as people do: 1 1/2 cups
+model Part(amount: float, unit: text, name: text)
+parse(line) =
+    amount, unit, name := line.match("^([\d./ ]+) (\w+) (.+)$")
+    total := 0.0
+    for piece in amount.split(" "):
+        total += if piece.has("/"): float(piece.before("/")) / float(piece.after("/")) else: float(piece)
+    Part(total, unit, name)
+show(amount: float) =
+    whole := int(amount)
+    rest := amount - whole
+    near := ["", "1/4", "1/3", "1/2", "2/3", "3/4", ""]
+    sizes := [0.0, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1.0]
+    best := (0..6).min(abs(sizes[it] - rest))
+    if best == 6: whole++
+    [if whole > 0 or best == 0: "{whole}" else: "", near[best]].where(it != "").join(" ")
+recipe := ["1 1/2 cups flour", "2 pieces egg", "1/3 cups sugar", "0.25 spoons salt"].map(parse)
+for people in [4, 6, 2]:
+    print("for {people}: {recipe.map("{show(it.amount * people / 4)} {it.unit} {it.name}").join(", ")}")

@@ -1,0 +1,18 @@
+# Writes a page with a table and a chart as SVG, from a list of numbers
+model Month(name: text, sales: int)
+months := "Jan 120,Feb 90,Mar 160,Apr 200,May 185".split(",").map(x => Month(x.split()[0], int(x.split()[1])))
+most := months.max(.sales).sales
+bar(i, m: Month) =
+    height := m.sales * 100 // most
+    "<rect x=\"{i * 30}\" y=\"{100 - height}\" width=\"24\" height=\"{height}\"><title>{m.name}: {m.sales}</title></rect>"
+page := """
+<!doctype html>
+<title>Sales</title>
+<svg viewBox="0 0 {months.length * 30} 100">{months.map(bar).join("")}</svg>
+<table>
+{months.map("<tr><td>{it.name}<td>{it.sales}").join("\n")}
+<tr><td>Total<td>{months.sum(.sales)}
+</table>
+"""
+print(page.trim().lines().length, page.has("<td>Total<td>755"), page.find_all("<rect").length)
+print(months.map((i, m) => if i == 0: 0 else: m.sales - months[i - 1].sales))

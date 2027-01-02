@@ -1,0 +1,14 @@
+# How long the day is at a latitude through the year, with a bar for each month
+day_length(latitude, day) =
+    tilt := 0.409 * sin(2 * PI * (day - 81) / 365)
+    x := -tan(latitude * PI / 180) * tan(tilt)
+    if x <= -1: 24.0
+    elif x >= 1: 0.0
+    else: atan2(sqrt(1 - x * x), x) * 24 / PI
+show(hours) = "{int(hours):02}:{int(hours * 60) % 60:02}"
+for (city, latitude) in [("Oslo", 59.9), ("Quito", -0.2)]:
+    print(city)
+    for month in 1..12 by 3:
+        date := Time(2027, month, 21)
+        hours := day_length(latitude, Time(2027, 1, 1).days_until(date) + 1)
+        print("  {date.month_name():<9}{show(hours)} {"=" * round(hours)}")

@@ -1,0 +1,17 @@
+# Tries something again with longer and longer breaks, and gives up at the end
+model Result(value: text, tries: int, waited: int)
+retry(work, most = 5, first_wait = 100) =
+    wait := first_wait
+    waited := 0
+    for n in 1..most:
+        try: return Result(work(n), n, waited)
+        catch why:
+            if n == most: fail("gave up after {n} tries: {why}")
+            waited += wait
+            wait = min(wait * 2, 1000)
+    fail("no tries")
+shaky(works_at) = n => if n < works_at: fail("try {n} failed") else: "answer"
+print(retry(shaky(4)))
+print(retry(shaky(1)).tries)
+try: retry(shaky(9), most = 3)
+catch why: print(why)

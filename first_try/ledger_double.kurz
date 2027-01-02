@@ -1,0 +1,17 @@
+# Bookkeeping: every entry takes from one account what it gives to others, in cents
+model Line(account: text, cents: int)
+model Entry(date: Time, note: text, lines: [Line]):
+    check(lines.sum(.cents) == 0, "the lines of an entry must add up to 0")
+entries: [Entry] = []
+post(date, note, moves: {text: float}) = entries.add(Entry(parse_time(date), note, moves.map((account, x) => Line(account, round(x * 100))).values()))
+post("2027-01-01", "start", {bank = 5000, capital = -5000})
+post("2027-01-05", "laptop", {equipment = 1200.5, bank = -1200.5})
+post("2027-02-03", "first invoice", {bank = 800, sales = -672.27, tax = -127.73})
+try: post("2027-02-04", "typo", {bank = 10, sales = -9})
+catch why: print("! {why}")
+balance(account, until: Time) = entries.where(it.date <= until).sum(e => e.lines.where(it.account == account).sum(.cents))
+accounts := entries.map(e => e.lines.map(.account)).flat().unique().sort()
+ends := [parse_time("2027-01-31"), parse_time("2027-02-28")]
+print("{"":<11}{ends.map("{it.month_name():>12}").join("")}")
+for a in accounts: print("{a:<11}{ends.map(end => "{balance(a, end) / 100:>12,.2f}").join("")}")
+print(ends.map(end => accounts.sum(balance(it, end))))

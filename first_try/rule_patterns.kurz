@@ -1,0 +1,12 @@
+# Draws the patterns of simple rules, where each cell looks at itself and its two neighbours
+step(cells: [bool], rule) =
+    n := cells.length
+    cells.map((i, on) =>
+        rule >> ((if cells[i - 1]: 4 else: 0) + (if on: 2 else: 0) + (if cells[(i + 1) % n]: 1 else: 0)) & 1 == 1)
+for rule in [90, 30]:
+    print("rule {rule}")
+    cells := [false] * 31
+    cells[15] = true
+    for _ in 1..8:
+        print(cells.map(if it: "#" else: " ").join(""))
+        cells = step(cells, rule)

@@ -1,0 +1,28 @@
+# Which files must be built again: walks through what depends on what, and finds circles
+needs := {
+    app = ["ui", "core"],
+    ui = ["draw", "core"],
+    core = ["base"],
+    draw = ["base"],
+    base = []
+}
+order: [text] = []
+state: {text: int} = {}
+visit(name, path: [text]) =
+    if state.get(name, 0) == 2: return
+    if state.get(name, 0) == 1: fail("circle: {(path + [name]).join(" -> ")}")
+    state[name] = 1
+    for other in needs.get(name, []): visit(other, path + [name])
+    state[name] = 2
+    order.add(name)
+for name in needs: visit(name, [])
+print("order: {order.join(" ")}")
+again(changed) =
+    out := {(changed) = true}
+    for name in order: if needs[name].any(it in out): out[name] = true
+    order.where(it in out)
+for changed in ["draw", "core", "app"]: print("{changed} changed: {again(changed).join(" ")}")
+needs["base"] = ["ui"]
+state = {}
+try: visit("app", [])
+catch why: print(why)

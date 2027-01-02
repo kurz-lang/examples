@@ -1,0 +1,24 @@
+# Groups page views into visits: a new visit starts after 30 quiet minutes
+model View(user: text, at: Time, page: text)
+LOG := """
+ana 2027-01-02 09:00 /home
+bo 2027-01-02 09:05 /home
+ana 2027-01-02 09:12 /shop
+ana 2027-01-02 10:02 /home
+bo 2027-01-02 09:20 /cart
+bo 2027-01-02 09:21 /pay
+"""
+read_view(line) =
+    user, day, time, page := line.split()
+    View(user, parse_time("{day} {time}"), page)
+minutes(a: Time, b: Time) = a.seconds_until(b) // 60
+views := LOG.trim().lines().map(read_view)
+for user, mine in views.group(.user):
+    visits: [[View]] = []
+    for view in mine.sort(.at):
+        if not visits or minutes(visits[-1][-1].at, view.at) > 30: visits.add([])
+        visits[-1].add(view)
+    for i, visit in visits:
+        print("{user} visit {i + 1}: {visit.map(.page).join(" > ")} ({minutes(visit[0].at, visit[-1].at)} min)")
+paid := views.where(it.page == "/pay").map(.user).unique()
+print("paid: {paid}, {paid.length * 100 // views.map(.user).unique().length}%")

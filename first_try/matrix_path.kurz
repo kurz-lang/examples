@@ -1,0 +1,25 @@
+# The cheapest way through a grid from the top left to the bottom right, drawn on the grid
+grid := ["13199", "91191", "99119", "99911"].map(line => line.characters().map(int(it)))
+height, width := grid.length, grid[0].length
+cost := (0..<height).map([1000000] * width)
+from: {(int, int): (int, int)} = {}
+cost[0][0] = grid[0][0]
+queue := [(grid[0][0], 0, 0)]
+while queue.length > 0:
+    (so_far, x, y) := queue.heap_pop()
+    if so_far > cost[y][x]: continue
+    for (dx, dy) in [(1, 0), (0, 1), (-1, 0), (0, -1)]:
+        nx, ny := x + dx, y + dy
+        if nx not in 0..<width or ny not in 0..<height: continue
+        new := so_far + grid[ny][nx]
+        if new < cost[ny][nx]:
+            cost[ny][nx] = new
+            from[(nx, ny)] = (x, y)
+            queue.heap_push((new, nx, ny))
+at := (width - 1, height - 1)
+path := [at]
+while at in from:
+    at = from[at]
+    path.add(at)
+print("cost {cost[-1][-1]}, {path.length} steps")
+for y, row in grid: print(row.map((x, n) => if (x, y) in path: "{n}" else: ".").join(""))

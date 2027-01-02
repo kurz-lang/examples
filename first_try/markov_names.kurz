@@ -1,0 +1,20 @@
+# Makes up names that sound like the ones in a list, from pairs of letters that follow each other
+NAMES := "anna hanna johanna marta martha greta rita karina marina karla carla elena helena lena".split()
+random_seed(12)
+after: {text: [text]} = {}
+for name in NAMES:
+    word := "^^{name}$"
+    for i in 2..<word.length: after[word[i - 2..<i]].add(word[i])
+make() =
+    word := "^^"
+    while true:
+        choices := after[word[-2..]]
+        next := choices[random(0, choices.length - 1)]
+        if next == "$": return word[2..].title()
+        word += next
+made := []
+while made.length < 6:
+    name := make()
+    if name.lower() not in NAMES and name not in made and name.length in 4..9: made.add(name)
+print(made.length, made.all(it[0] == it[0].upper()))
+print(after["an"].sort().unique(), after.length)

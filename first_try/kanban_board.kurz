@@ -1,0 +1,26 @@
+# A board with columns, limits and a history of who moved what
+model Card(title: text, points: int, owner = "")
+model Board:
+    limits: {text: int}
+    columns: {text: [Card]} = limits.map(x => [])
+    history: [text] = []
+    find(title) =
+        for name, cards in columns:
+            for card in cards: if card.title == title: return (name, card)
+        fail("no card {title}")
+    add(title, points) = columns["todo"].add(Card(title, points))
+    move(title, to, by) =
+        if to not in columns: fail("no column {to}")
+        (from, card) := find(title)
+        if limits[to] > 0 and columns[to].length >= limits[to]: fail("{to} is full")
+        columns[from] = columns[from].where(it.title != title)
+        card.owner = by
+        columns[to].add(card)
+        history.add("{by}: {title} {from} -> {to}")
+board := Board({todo = 0, doing = 2, done = 0})
+for (title, points) in [("login", 3), ("search", 5), ("logo", 1)]: board.add(title, points)
+for (title, to, by) in [("login", "doing", "Ana"), ("search", "doing", "Bo"), ("logo", "doing", "Cy"), ("login", "done", "Ana"), ("logo", "doing", "Cy"), ("help", "done", "Cy"), ("logo", "shipped", "Cy")]:
+    try: board.move(title, to, by)
+    catch why: print("! {why}")
+for name, cards in board.columns: print("{name:<6}{cards.sum(.points):>3} {cards.map("{it.title}({it.owner})").join(" ")}")
+print(board.history.join("\n"))
