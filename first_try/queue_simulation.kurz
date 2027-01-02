@@ -1,0 +1,14 @@
+# Customers in a shop with two tills: who waits how long
+model Customer(number: int, arrives: int, needs: int)
+random_seed(4)
+time := 0
+customers := (1..8).map(n => Customer(n, n * 2, 3 + n * 7 % 5))
+free_at := [0, 0]
+waits := []
+for c in customers:
+    till := (0..1).min(free_at[it])
+    start := max(c.arrives, free_at[till])
+    free_at[till] = start + c.needs
+    waits.add(start - c.arrives)
+    print("customer {c.number} comes at {c.arrives:>2}, till {till + 1}, waits {waits[-1]}, leaves at {free_at[till]}")
+print("waiting: {waits.average():.2f} on average, {waits.max()} at most; closed at {free_at.max()}")

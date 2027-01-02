@@ -1,0 +1,31 @@
+# Shrinks a text by pointing back to what was there before, and unpacks it again
+model Piece:
+    Letter(letter: text)
+    Back(distance: int, count: int)
+pack(source: text) =
+    pieces: [Piece] = []
+    i := 0
+    while i < source.length:
+        best := (0, 0)
+        for start in max(0, i - 255)..<i:
+            n := 0
+            while i + n < source.length and n < 255 and source[start + n] == source[i + n]: n++
+            if n >= best[1]: best = (i - start, n)
+        if best[1] >= 4:
+            pieces.add(Back(best[0], best[1]))
+            i += best[1]
+        else:
+            pieces.add(Letter(source[i]))
+            i++
+    pieces
+unpack(pieces: [Piece]) =
+    out := []
+    for piece in pieces:
+        match piece:
+            Letter(letter): out.add(letter)
+            Back(distance, count): for _ in 1..count: out.add(out[-distance])
+    out.join("")
+size(pieces: [Piece]) = pieces.sum(if it is Letter: 1 else: 3)
+for source in ["the cat sat on the mat, the cat sat on the hat", "aaaaaaaaaaaaaaaaaaaaaaaa", "short"]:
+    pieces := pack(source)
+    print("{source.length} -> {size(pieces)}, {pieces.length} pieces, same again: {unpack(pieces) == source}")

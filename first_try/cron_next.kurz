@@ -1,0 +1,33 @@
+# When does a job run next? Understands the five fields of cron: minute hour day month weekday
+model Field(values: [int], is_any: bool)
+read_field(source: text, low, high) =
+    values := []
+    for part in source.split(","):
+        range, step := if part.has("/"): (part.before("/"), int(part.after("/"))) else: (part, 1)
+        from, to := low, high
+        if range != "*":
+            from = int(if range.has("-"): range.before("-") else: range)
+            to = if range.has("-"): int(range.after("-")) else if step > 1: high else: from
+        if from < low or to > high: fail("{source} is not in {low}..{high}")
+        for n in from..to by step: values.add(n)
+    Field(values, source == "*")
+next_run(line, after: Time) =
+    parts := line.split()
+    if parts.length != 5: fail("5 fields are needed, but there are {parts.length}")
+    minute, hour, day := read_field(parts[0], 0, 59), read_field(parts[1], 0, 23), read_field(parts[2], 1, 31)
+    month, weekday := read_field(parts[3], 1, 12), read_field(parts[4], 0, 6)
+    days := ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    at := after.add_minutes(1)
+    for _ in 1..600000:
+        is_day := at.day in day.values
+        is_weekday := days.find(at.weekday()) in weekday.values
+        fits := if day.is_any or weekday.is_any: is_day and is_weekday else: is_day or is_weekday
+        if at.month in month.values and fits:
+            if at.hour in hour.values and at.minute in minute.values: return at
+            at = at.add_minutes(1)
+        else: at = parse_time(at.date()).add_days(1)
+    fail("never")
+now := parse_time("2027-01-02 14:10")
+for line in ["*/15 * * * *", "0 9 * * 1-5", "30 6 1 * *", "0 0 29 2 *", "0 12 13 * 5", "61 * * * *", "* *"]:
+    try: print("{line:<14}{next_run(line, now)}")
+    catch why: print("{line:<14}{why}")

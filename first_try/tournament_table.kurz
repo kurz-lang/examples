@@ -1,0 +1,35 @@
+# A football league: reads results, works out the table, and the best attack
+RESULTS := """
+Lions 3 - 1 Bears
+Foxes 2 - 2 Lions
+Bears 0 - 1 Foxes
+Owls 4 - 0 Bears
+Lions 2 - 0 Owls
+"""
+model Team(name: text):
+    played = 0
+    won = 0
+    drawn = 0
+    scored = 0
+    against = 0
+    points() = won * 3 + drawn
+    difference() = scored - against
+    add(own, other) =
+        played += 1
+        scored += own
+        against += other
+        if own > other: won += 1
+        elif own == other: drawn += 1
+teams: {text: Team} = {}
+team(name) =
+    if name not in teams: teams[name] = Team(name)
+    teams[name]
+for line in RESULTS.trim().lines():
+    home, a, b, away := line.match("^(\w+) (\d+) - (\d+) (\w+)$")
+    team(home).add(int(a), int(b))
+    team(away).add(int(b), int(a))
+table := teams.values().sort(t => (-t.points(), -t.difference(), t.name))
+print("   {"team":<8}{"p":>3}{"w":>3}{"d":>3}{"goals":>7}{"pts":>5}")
+for i, t in table: print("{i + 1}. {t.name:<8}{t.played:>3}{t.won:>3}{t.drawn:>3}{"{t.scored}:{t.against}":>7}{t.points():>5}")
+best := table.max(.scored)
+print("most goals: {best.name} ({best.scored / best.played:.1f} a game)")
